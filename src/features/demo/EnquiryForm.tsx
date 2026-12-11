@@ -98,7 +98,7 @@ export function EnquiryForm({ title = "Send a rental enquiry", submitLabel = "Se
             Topic
             <select name="topic" className={fieldClass}>
               <option>Appointments</option>
-              <option>Rent a clinic</option>
+              <option>Find a clinic</option>
               <option>Feedback</option>
               <option>Something else</option>
             </select>

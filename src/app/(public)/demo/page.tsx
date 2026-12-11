@@ -15,7 +15,7 @@ const GROUPS: { title: string; text: string; tone: string; items: { href: string
       { href: "/consult", label: "Consult a doctor", icon: "stethoscope", note: "Modes, specialities, fees, FAQ" },
       { href: "/doctors", label: "Find a doctor", icon: "search", note: "Filters, search, pagination" },
       { href: "/doctors/dr-ananya-rao", label: "Doctor profile", icon: "user", note: "Live slot picker in IST" },
-      { href: "/clinics", label: "Rent a clinic", icon: "building", note: "Clinic spaces + enquiry form" },
+      { href: "/clinics", label: "Find a clinic", icon: "building", note: "Clinic spaces + enquiry form" },
       { href: "/about", label: "About", icon: "info", note: "Mission, floors, values" },
       { href: "/contact", label: "Contact", icon: "phone", note: "Contact cards + message form" },
     ],

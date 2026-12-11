@@ -274,7 +274,7 @@ export const fee = (minor: number) =>
   minor === 0 ? "Free" : new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(minor / 100);
 export const modeLabel = (mode: Mode) => (mode === "online" ? "Online" : "In-clinic");
 
-/* ------------------------------------------------------------------ Rent a Clinic */
+/* ------------------------------------------------------------------ Find a Clinic */
 
 export type DemoClinic = {
   slug: string;

@@ -107,7 +107,7 @@ export default function AboutPage() {
                 Find a doctor
               </ButtonLink>
               <ButtonLink href="/clinics" variant="ghost" size="lg" className="text-white ring-1 ring-white/40 hover:bg-white/10">
-                Rent a clinic
+                Find a clinic
               </ButtonLink>
             </div>
           </div>

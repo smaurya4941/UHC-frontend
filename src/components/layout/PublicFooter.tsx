@@ -18,7 +18,7 @@ export async function PublicFooter() {
     {
       title: "Practice with us",
       links: [
-        { href: "/clinics", label: "Rent a clinic" },
+        { href: "/clinics", label: "Find a clinic" },
         { href: "/clinics#facilities", label: "Building facilities" },
         { href: "/clinics#enquiry", label: "Send an enquiry" },
       ],

@@ -14,7 +14,7 @@ const secondaryLink = "inline-flex min-h-11 items-center justify-center gap-2 ro
 const services: { href: string; icon: IconName; title: string; text: string }[] = [
   { href: "/doctors?mode=online", icon: "video", title: "Consult online", text: "Video appointments" },
   { href: "/doctors?mode=in_clinic", icon: "stethoscope", title: "Book a clinic visit", text: "In-person care in Noida" },
-  { href: "/clinics", icon: "building", title: "Rent a clinic", text: "Furnished clinic rooms" },
+  { href: "/clinics", icon: "building", title: "Find a clinic", text: "Furnished clinic rooms" },
   { href: "/contact", icon: "phone", title: "Contact reception", text: "Help finding a doctor" },
 ];
 
@@ -192,7 +192,7 @@ export default function HomePage() {
         <div className={`${container} grid gap-4 py-8 md:grid-cols-2 md:py-10`}>
           <section aria-labelledby="home-rent" className="rounded-lg border border-slate-200 bg-white p-5 sm:p-6">
             <Icon name="building" className="mb-3 h-6 w-6 text-[#087d75]" />
-            <h2 id="home-rent" className="text-xl leading-tight font-bold text-brand-navy">Rent a clinic for your practice</h2>
+            <h2 id="home-rent" className="text-xl leading-tight font-bold text-brand-navy">Find a clinic for your practice</h2>
             <p className="mt-2 text-sm text-slate-700">
               Furnished consultation rooms at UHC Tower with shared reception and waiting lounges.
               {availableClinics.length > 0 && <> Monthly rent starts at <strong>{fee(startingRent)}</strong>.</>}

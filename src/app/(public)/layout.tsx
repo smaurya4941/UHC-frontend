@@ -12,8 +12,8 @@ export default function PublicLayout({ children }: LayoutProps<"/">) {
       >
         Skip to content
       </a>
-      <DemoBanner />
       <Suspense fallback={<header className="min-h-16" />}>
+        <DemoBanner />
         <PublicHeader />
       </Suspense>
       <main id="main" className="flex-1">

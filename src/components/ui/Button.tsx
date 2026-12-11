@@ -6,15 +6,15 @@ type Variant = "primary" | "secondary" | "teal" | "ghost" | "danger" | "white";
 type Size = "sm" | "md" | "lg";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex items-center justify-center gap-2 rounded-md font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-brand-gradient text-white shadow-glow hover:-translate-y-0.5 hover:brightness-110",
-  secondary: "border border-slate-200 text-brand-navy bg-white shadow-soft hover:border-brand-blue/40 hover:text-brand-blue",
-  teal: "bg-brand-teal-dark text-white hover:bg-brand-teal",
+  primary: "bg-brand-blue text-white hover:bg-brand-blue-dark",
+  secondary: "border border-slate-300 bg-white text-brand-blue hover:border-brand-blue hover:bg-surface",
+  teal: "bg-brand-teal-dark text-white hover:bg-teal-800",
   ghost: "text-brand-navy hover:bg-slate-100",
   danger: "bg-red-700 text-white hover:bg-red-800",
-  white: "bg-white text-brand-navy shadow-soft hover:-translate-y-0.5",
+  white: "bg-white text-brand-navy hover:bg-surface",
 };
 
 const sizes: Record<Size, string> = {

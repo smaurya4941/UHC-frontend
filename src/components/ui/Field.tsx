@@ -1,7 +1,7 @@
 import { useId, type ComponentProps, type ReactNode } from "react";
 
 const inputBase =
-  "block w-full rounded-xl border bg-white px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/30 min-h-11";
+  "block min-h-11 w-full rounded-md border bg-white px-3.5 py-2.5 text-base text-brand-navy placeholder:text-slate-600 focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/30";
 
 type FieldProps = ComponentProps<"input"> & {
   label: string;
@@ -26,7 +26,7 @@ export function Field({ label, error, hint, id, className = "", required, ...pro
         required={required}
         aria-invalid={!!error}
         aria-describedby={describedBy || undefined}
-        className={`${inputBase} ${error ? "border-red-600" : "border-slate-300"}`}
+        className={`${inputBase} ${error ? "border-red-600" : "border-slate-500"}`}
         {...props}
       />
       {hint && !error && (
@@ -57,7 +57,7 @@ export function SelectField({ label, error, id, children, className = "", ...pro
         id={selectId}
         aria-invalid={!!error}
         aria-describedby={error ? `${selectId}-error` : undefined}
-        className={`${inputBase} ${error ? "border-red-600" : "border-slate-300"}`}
+        className={`${inputBase} ${error ? "border-red-600" : "border-slate-500"}`}
         {...props}
       >
         {children}

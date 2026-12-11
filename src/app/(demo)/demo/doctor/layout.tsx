@@ -12,7 +12,7 @@ export default function DoctorDemoLayout({ children }: LayoutProps<"/demo/doctor
   return (
     <PortalShell
       area="Doctor portal"
-      user={{ name: me.name, detail: "General Medicine · Verified", initials: me.initials, tone: me.tone }}
+      user={{ name: me.name, detail: "General Medicine · Verified", initials: me.initials }}
       nav={[
         { href: "/demo/doctor", label: "Today", icon: "activity" },
         { href: "/demo/doctor/appointments", label: "Appointments", icon: "calendar", badge: DOCTOR_REQUESTS.length },

@@ -37,10 +37,10 @@ export default function HomePage() {
 
   return (
     <>
-      <section aria-labelledby="home-title" className="border-b border-slate-200 bg-[#f1f6fa]">
+      <section aria-labelledby="home-title" className="border-b border-slate-200 bg-surface">
         <div className={`${container} grid gap-6 py-8 sm:py-10 md:grid-cols-[1.12fr_1fr] md:items-center md:gap-8 lg:gap-14`}>
           <div className="min-w-0">
-            <p className="flex items-center gap-1.5 text-sm font-semibold text-[#087d75]">
+            <p className="flex items-center gap-1.5 text-sm font-semibold text-brand-teal-dark">
               <Icon name="mapPin" className="h-4 w-4 shrink-0" />
               UHC Tower, Sector 62, Noida
             </p>
@@ -98,7 +98,7 @@ export default function HomePage() {
           {services.map((service) => (
             <li key={service.title} className="min-w-0">
               <Link href={service.href} className="group flex h-full min-h-16 items-start gap-2.5 rounded-md px-2 py-2.5 hover:bg-surface sm:items-center sm:gap-3 sm:px-3 lg:min-h-14">
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-[#f1f6fa] text-[#087d75] sm:h-10 sm:w-10">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-surface text-brand-teal-dark sm:h-10 sm:w-10">
                   <Icon name={service.icon} className="h-5 w-5" />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -191,7 +191,7 @@ export default function HomePage() {
       <div className="border-t border-slate-200 bg-surface">
         <div className={`${container} grid gap-4 py-8 md:grid-cols-2 md:py-10`}>
           <section aria-labelledby="home-rent" className="rounded-lg border border-slate-200 bg-white p-5 sm:p-6">
-            <Icon name="building" className="mb-3 h-6 w-6 text-[#087d75]" />
+            <Icon name="building" className="mb-3 h-6 w-6 text-brand-teal-dark" />
             <h2 id="home-rent" className="text-xl leading-tight font-bold text-brand-navy">Find a clinic for your practice</h2>
             <p className="mt-2 text-sm text-slate-700">
               Furnished consultation rooms at UHC Tower with shared reception and waiting lounges.
@@ -203,7 +203,7 @@ export default function HomePage() {
           </section>
 
           <section aria-labelledby="home-reception" className="rounded-lg border border-slate-200 bg-white p-5 sm:p-6">
-            <Icon name="phone" className="mb-3 h-6 w-6 text-[#087d75]" />
+            <Icon name="phone" className="mb-3 h-6 w-6 text-brand-teal-dark" />
             <h2 id="home-reception" className="text-xl leading-tight font-bold text-brand-navy">Need help choosing a doctor?</h2>
             <p className="mt-2 text-sm text-slate-700">
               Reception can help you choose a speciality or find an appointment time.

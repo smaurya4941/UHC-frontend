@@ -92,12 +92,13 @@ export function demoSlots(doctor: DemoDoctor, ymd: string, mode: Mode, nowMs: nu
   return slots.sort((a, b) => a.time.localeCompare(b.time));
 }
 
-/** First date (from today) with at least one free slot in any mode. */
-export function nextAvailable(doctor: DemoDoctor, nowMs: number) {
+/** First date with a free slot, optionally limited to a consultation mode. */
+export function nextAvailable(doctor: DemoDoctor, nowMs: number, mode?: Mode) {
   const today = istParts(nowMs).ymd;
+  const services = mode ? doctor.services.filter((service) => service.mode === mode) : doctor.services;
   for (let i = 0; i < 14; i++) {
     const ymd = addDays(today, i);
-    for (const s of doctor.services) {
+    for (const s of services) {
       const free = demoSlots(doctor, ymd, s.mode, nowMs).find((x) => !x.taken);
       if (free) return { ymd, time: free.time, mode: s.mode, isToday: i === 0, isTomorrow: i === 1 };
     }

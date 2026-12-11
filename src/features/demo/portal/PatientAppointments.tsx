@@ -19,7 +19,7 @@ const TABS = [
 export function PatientAppointments() {
   const now = useNow();
   const [tab, setTab] = useState<(typeof TABS)[number]["key"]>("upcoming");
-  if (now === null) return <div className="h-[60vh] animate-pulse rounded-3xl bg-slate-100" />;
+  if (now === null) return <div className="h-[60vh] animate-pulse rounded-lg bg-slate-100" />;
 
   const current = TABS.find((t) => t.key === tab)!;
   const rows = PATIENT_APPOINTMENTS.map((a) => resolveAppointment(a, now))
@@ -32,13 +32,13 @@ export function PatientAppointments() {
         title="My appointments"
         subtitle="All times are in India Standard Time (IST)."
         action={
-          <Link href="/doctors" className="inline-flex items-center gap-2 self-start rounded-xl bg-brand-gradient px-5 py-2.5 text-sm font-semibold text-white shadow-glow">
+          <Link href="/doctors" className="inline-flex items-center gap-2 self-start rounded-md bg-brand-blue px-5 py-2.5 text-sm font-semibold text-white">
             <Icon name="plus" className="h-4 w-4" /> Book appointment
           </Link>
         }
       />
 
-      <div role="tablist" aria-label="Appointment groups" className="inline-flex rounded-2xl bg-white p-1 shadow-soft ring-1 ring-slate-200/70">
+      <div role="tablist" aria-label="Appointment groups" className="flex max-w-full flex-wrap gap-1 rounded-lg bg-white p-1 ring-1 ring-slate-200/70">
         {TABS.map((t) => {
           const n = PATIENT_APPOINTMENTS.filter((a) => t.test(a.status)).length;
           const on = t.key === tab;
@@ -48,7 +48,7 @@ export function PatientAppointments() {
               role="tab"
               aria-selected={on}
               onClick={() => setTab(t.key)}
-              className={`flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${on ? "bg-brand-navy text-white" : "text-slate-600 hover:text-ink"}`}
+              className={`flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition ${on ? "bg-brand-navy text-white" : "text-slate-600 hover:text-ink"}`}
             >
               {t.label}
               <span className={`rounded-full px-1.5 text-xs ${on ? "bg-white/20" : "bg-slate-100"}`}>{n}</span>
@@ -59,7 +59,7 @@ export function PatientAppointments() {
 
       <div role="tabpanel" className="mt-6">
         {rows.length === 0 ? (
-          <div className="rounded-3xl border-2 border-dashed border-slate-200 bg-white p-12 text-center">
+          <div className="rounded-lg border-2 border-dashed border-slate-200 bg-white p-12 text-center">
             <Icon name="calendar" className="mx-auto h-10 w-10 text-slate-300" />
             <p className="mt-3 font-semibold text-ink">{current.empty}</p>
             <Link href="/doctors" className="mt-3 inline-block text-sm font-semibold text-brand-blue hover:underline">
@@ -69,7 +69,7 @@ export function PatientAppointments() {
         ) : (
           <>
             {/* Desktop table */}
-            <div className="hidden overflow-hidden rounded-3xl bg-white shadow-soft ring-1 ring-slate-200/70 md:block">
+            <div className="hidden overflow-hidden rounded-lg bg-white ring-1 ring-slate-200/70 md:block">
               <table className="w-full text-left text-sm">
                 <thead className="bg-slate-50 text-xs tracking-wider text-slate-500 uppercase">
                   <tr>
@@ -93,7 +93,7 @@ export function PatientAppointments() {
                       </td>
                       <td className="px-5 py-4">
                         <span className="flex items-center gap-3">
-                          <Avatar initials={a.doctorObj.initials} tone={a.doctorObj.tone} size="sm" />
+                          <Avatar initials={a.doctorObj.initials} size="sm" />
                           <span>
                             <strong className="block text-ink">{a.doctorObj.name}</strong>
                             <span className="text-slate-500">{a.spec.name}</span>
@@ -125,13 +125,13 @@ export function PatientAppointments() {
             <ul className="space-y-3 md:hidden">
               {rows.map((a) => (
                 <li key={a.reference}>
-                  <Link href={`/demo/patient/appointments/${a.reference}`} className="block rounded-3xl bg-white p-5 shadow-soft ring-1 ring-slate-200/70">
+                  <Link href={`/demo/patient/appointments/${a.reference}`} className="block rounded-lg bg-white p-5 ring-1 ring-slate-200/70">
                     <div className="flex items-center justify-between">
                       <span className="font-mono text-xs text-slate-500">{a.reference}</span>
                       <StatusBadge status={a.status} />
                     </div>
                     <div className="mt-3 flex items-center gap-3">
-                      <Avatar initials={a.doctorObj.initials} tone={a.doctorObj.tone} size="md" />
+                      <Avatar initials={a.doctorObj.initials} size="md" />
                       <span>
                         <strong className="block text-ink">{a.doctorObj.name}</strong>
                         <span className="text-sm text-slate-500">

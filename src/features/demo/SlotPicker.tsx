@@ -25,7 +25,7 @@ export function SlotPicker({ slug, initialMode }: { slug: string; initialMode?: 
   const service = doctor.services.find((s) => s.mode === mode)!;
 
   if (now === null) {
-    return <div className="h-[520px] animate-pulse rounded-3xl bg-slate-100" aria-label="Loading availability" />;
+    return <div className="h-[520px] animate-pulse rounded-lg bg-slate-100" aria-label="Loading availability" />;
   }
 
   const today = istParts(now).ymd;
@@ -40,8 +40,8 @@ export function SlotPicker({ slug, initialMode }: { slug: string; initialMode?: 
   };
 
   return (
-    <div className="overflow-hidden rounded-3xl bg-white shadow-lift ring-1 ring-slate-200/70">
-      <div className="bg-brand-gradient px-6 py-5 text-white">
+    <div className="overflow-hidden rounded-lg bg-white ring-1 ring-slate-200/70">
+      <div className="bg-brand-blue px-6 py-5 text-white">
         <p className="text-sm text-blue-100">Request an appointment</p>
         <p className="font-display text-2xl font-extrabold">
           {fee(service.fee_minor)} <span className="text-base font-semibold text-blue-100">· {service.duration_minutes} min</span>
@@ -61,7 +61,7 @@ export function SlotPicker({ slug, initialMode }: { slug: string; initialMode?: 
                   type="button"
                   onClick={() => choose(s.mode)}
                   aria-pressed={on}
-                  className={`flex flex-col items-start rounded-2xl border-2 p-3 text-left transition ${on ? "border-brand-blue bg-blue-50/60" : "border-slate-200 hover:border-slate-300"}`}
+                  className={`flex flex-col items-start rounded-lg border-2 p-3 text-left transition ${on ? "border-brand-blue bg-blue-50/60" : "border-slate-200 hover:border-slate-300"}`}
                 >
                   <span className={`flex items-center gap-2 text-sm font-bold ${on ? "text-brand-blue" : "text-ink"}`}>
                     <Icon name={s.mode === "online" ? "video" : "building"} className="h-4 w-4" />
@@ -74,7 +74,7 @@ export function SlotPicker({ slug, initialMode }: { slug: string; initialMode?: 
               );
             })}
             {doctor.services.length === 1 && (
-              <div className="flex items-center rounded-2xl border-2 border-dashed border-slate-200 p-3 text-xs text-slate-400">
+              <div className="flex items-center rounded-lg border-2 border-dashed border-slate-200 p-3 text-xs text-slate-400">
                 {doctor.services[0].mode === "online" ? "In-clinic not offered" : "Online not offered"}
               </div>
             )}
@@ -99,8 +99,8 @@ export function SlotPicker({ slug, initialMode }: { slug: string; initialMode?: 
                   }}
                   aria-pressed={on}
                   aria-label={`${formatDay(d, { weekday: "long", day: "numeric", month: "long" })}, ${n} free times`}
-                  className={`flex w-16 shrink-0 snap-start flex-col items-center rounded-2xl border-2 py-2.5 transition disabled:cursor-not-allowed disabled:opacity-40 ${
-                    on ? "border-transparent bg-brand-gradient text-white shadow-glow" : "border-slate-200 hover:border-brand-blue/50"
+                  className={`flex w-16 shrink-0 snap-start flex-col items-center rounded-lg border-2 py-2.5 transition disabled:cursor-not-allowed disabled:opacity-40 ${
+                    on ? "border-transparent bg-brand-blue text-white" : "border-slate-200 hover:border-brand-blue/50"
                   }`}
                 >
                   <span className={`text-[11px] font-semibold uppercase ${on ? "text-blue-100" : "text-slate-500"}`}>{i === 0 ? "Today" : formatDay(d, { weekday: "short" })}</span>
@@ -116,7 +116,7 @@ export function SlotPicker({ slug, initialMode }: { slug: string; initialMode?: 
         <fieldset>
           <legend className="text-xs font-bold tracking-wider text-slate-500 uppercase">3 · Time · {formatDay(date)}</legend>
           {slots.length === 0 ? (
-            <p className="mt-3 rounded-2xl bg-slate-50 p-4 text-sm text-slate-600">No times on this date. Pick another day.</p>
+            <p className="mt-3 rounded-lg bg-slate-50 p-4 text-sm text-slate-600">No times on this date. Pick another day.</p>
           ) : (
             <div className="mt-3 space-y-4">
               {PARTS.map((part) => {
@@ -137,8 +137,8 @@ export function SlotPicker({ slug, initialMode }: { slug: string; initialMode?: 
                             disabled={s.taken}
                             onClick={() => setTime(s.time)}
                             aria-pressed={on}
-                            className={`rounded-xl py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-300 disabled:line-through ${
-                              on ? "bg-brand-navy text-white shadow-soft" : "bg-blue-50 text-brand-blue hover:bg-blue-100"
+                            className={`rounded-md py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-300 disabled:line-through ${
+                              on ? "bg-brand-navy text-white" : "bg-blue-50 text-brand-blue hover:bg-blue-100"
                             }`}
                           >
                             {formatTime(s.time)}
@@ -156,13 +156,13 @@ export function SlotPicker({ slug, initialMode }: { slug: string; initialMode?: 
         {time ? (
           <Link
             href={`/doctors/${slug}/book?mode=${mode}&date=${date}&time=${time}`}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand-gradient py-3.5 font-semibold text-white shadow-glow transition hover:brightness-110"
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand-blue py-3.5 font-semibold text-white transition hover:brightness-95"
           >
             Continue · {formatDay(date)}, {formatTime(time)}
             <Icon name="arrowRight" className="h-5 w-5" />
           </Link>
         ) : (
-          <p className="rounded-2xl bg-slate-50 py-3.5 text-center text-sm font-medium text-slate-500">Select a time to continue</p>
+          <p className="rounded-lg bg-slate-50 py-3.5 text-center text-sm font-medium text-slate-500">Select a time to continue</p>
         )}
         <p className="flex items-start gap-2 text-xs text-slate-500">
           <Icon name="info" className="h-4 w-4 shrink-0" />

@@ -4,11 +4,11 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { Avatar } from "@/components/premium/Avatar";
-import { DoctorCard } from "@/components/premium/DoctorCard";
+import { DoctorPreviewGrid } from "@/components/premium/DoctorPreviewGrid";
 import { NextAvailable } from "@/components/premium/NextAvailable";
 import { Container } from "@/components/premium/Section";
 import { SlotPicker } from "@/features/demo/SlotPicker";
-import { DOCTORS, TONES, doctorBySlug, fee, modeLabel, specializationOf, type Mode } from "@/lib/demo/data";
+import { DOCTORS, doctorBySlug, fee, modeLabel, specializationOf } from "@/lib/demo/data";
 import { formatTime } from "@/lib/demo/time";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -32,14 +32,14 @@ async function Profile({ params, searchParams }: PageProps<"/doctors/[slug]">) {
   const d = doctorBySlug(slug);
   if (!d) notFound();
   const spec = specializationOf(d.specialization);
-  const mode = (typeof query.mode === "string" ? query.mode : undefined) as Mode | undefined;
+  const mode = d.services.find((service) => service.mode === query.mode)?.mode;
   const related = DOCTORS.filter((x) => x.slug !== d.slug && (x.specialization === d.specialization || x.services.some((s) => d.services.some((t) => t.mode === s.mode)))).slice(0, 3);
 
   return (
     <>
       {/* Hero */}
-      <section className="relative overflow-hidden bg-mesh pt-8 pb-28">
-        <div className={`absolute -top-32 right-0 h-96 w-96 rounded-full bg-gradient-to-br opacity-25 blur-3xl ${TONES[d.tone].grad}`} />
+      <section className="border-b border-slate-200 bg-surface py-7 md:py-9">
+
         <Container className="relative">
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-slate-500">
             <Link href="/" className="hover:text-brand-blue">
@@ -52,18 +52,18 @@ async function Profile({ params, searchParams }: PageProps<"/doctors/[slug]">) {
             <Icon name="chevronRight" className="h-4 w-4" />
             <span className="font-medium text-ink">{d.name}</span>
           </nav>
-          <div className="mt-8 flex flex-col gap-6 md:flex-row md:items-center">
-            <Avatar initials={d.initials} tone={d.tone} size="2xl" className="ring-8 ring-white" />
+          <div className="mt-5 grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 sm:gap-6">
+            <Avatar initials={d.initials} size="md" className="sm:h-24 sm:w-24 sm:text-2xl" />
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold ${TONES[spec.tone].soft}`}>
+                <span className="inline-flex items-center gap-1 rounded-sm bg-white px-2 py-1 text-xs font-semibold text-brand-navy">
                   <Icon name={spec.icon} className="h-3.5 w-3.5" /> {spec.name}
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
                   <Icon name="shield" className="h-3.5 w-3.5" strokeWidth={2.2} /> Verified by UHC
                 </span>
               </div>
-              <h1 className="mt-3 text-4xl font-extrabold text-ink md:text-5xl">{d.name}</h1>
+              <h1 className="mt-3 text-3xl font-bold text-brand-navy md:text-4xl">{d.name}</h1>
               <p className="mt-2 text-lg text-slate-600">{d.qualifications}</p>
               <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-600">
                 <span className="inline-flex items-center gap-1.5">
@@ -78,19 +78,19 @@ async function Profile({ params, searchParams }: PageProps<"/doctors/[slug]">) {
                   </span>
                 )}
               </div>
-              <NextAvailable slug={d.slug} className="mt-4" />
+              <NextAvailable slug={d.slug} mode={mode} className="mt-4" />
             </div>
           </div>
         </Container>
       </section>
 
-      <Container className="relative -mt-16 grid grid-cols-[minmax(0,1fr)] gap-8 pb-20 lg:grid-cols-[minmax(0,1fr)_420px]">
-        <div className="space-y-6">
+      <Container className="grid grid-cols-[minmax(0,1fr)] gap-6 py-8 lg:grid-cols-[minmax(0,1fr)_420px]">
+        <div className="min-w-0 space-y-5 lg:row-start-1">
           {/* Consultation options */}
           <section className="grid gap-4 sm:grid-cols-2" aria-label="Consultation options">
             {d.services.map((s) => (
-              <div key={s.mode} className="rounded-3xl bg-white p-6 shadow-soft ring-1 ring-slate-200/70">
-                <span className={`flex h-12 w-12 items-center justify-center rounded-2xl text-white ${s.mode === "online" ? "bg-accent-violet" : "bg-brand-teal-dark"}`}>
+              <div key={s.mode} className="rounded-lg bg-white p-6 ring-1 ring-slate-200/70">
+                <span className="flex h-10 w-10 items-center justify-center rounded-md bg-surface text-brand-teal-dark">
                   <Icon name={s.mode === "online" ? "video" : "building"} />
                 </span>
                 <h2 className="mt-4 text-lg font-bold text-ink">{modeLabel(s.mode)} consultation</h2>
@@ -102,7 +102,7 @@ async function Profile({ params, searchParams }: PageProps<"/doctors/[slug]">) {
             ))}
           </section>
 
-          <section className="rounded-3xl bg-white p-6 shadow-soft ring-1 ring-slate-200/70 md:p-8">
+          <section className="rounded-lg bg-white p-6 ring-1 ring-slate-200/70 md:p-8">
             <h2 className="text-2xl font-extrabold text-ink">About</h2>
             <p className="mt-3 leading-relaxed text-slate-600">{d.biography}</p>
             <h3 className="mt-8 text-sm font-bold tracking-wider text-slate-500 uppercase">Areas of focus</h3>
@@ -116,12 +116,12 @@ async function Profile({ params, searchParams }: PageProps<"/doctors/[slug]">) {
           </section>
 
           <div className="grid gap-6 md:grid-cols-2">
-            <section className="rounded-3xl bg-white p-6 shadow-soft ring-1 ring-slate-200/70">
+            <section className="rounded-lg bg-white p-6 ring-1 ring-slate-200/70">
               <h2 className="text-xl font-extrabold text-ink">Education</h2>
               <ol className="mt-4 space-y-4">
                 {d.education.map((e) => (
                   <li key={e.title} className="flex gap-3">
-                    <span className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-brand-blue">
+                    <span className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-blue-50 text-brand-blue">
                       <Icon name="award" className="h-4 w-4" />
                     </span>
                     <span>
@@ -132,7 +132,7 @@ async function Profile({ params, searchParams }: PageProps<"/doctors/[slug]">) {
                 ))}
               </ol>
             </section>
-            <section className="rounded-3xl bg-white p-6 shadow-soft ring-1 ring-slate-200/70">
+            <section className="rounded-lg bg-white p-6 ring-1 ring-slate-200/70">
               <h2 className="text-xl font-extrabold text-ink">Weekly hours</h2>
               <p className="text-xs text-slate-500">India Standard Time</p>
               <ul className="mt-3 space-y-1.5 text-sm">
@@ -164,7 +164,7 @@ async function Profile({ params, searchParams }: PageProps<"/doctors/[slug]">) {
             </section>
           </div>
 
-          <section className="flex gap-4 rounded-3xl bg-amber-50 p-6 ring-1 ring-amber-200">
+          <section className="flex gap-4 rounded-lg bg-amber-50 p-6 ring-1 ring-amber-200">
             <Icon name="info" className="h-6 w-6 shrink-0 text-amber-600" />
             <div className="text-sm text-amber-900">
               <p className="font-bold">Good to know</p>
@@ -177,20 +177,16 @@ async function Profile({ params, searchParams }: PageProps<"/doctors/[slug]">) {
           </section>
         </div>
 
-        <aside className="lg:sticky lg:top-24 lg:self-start" id="book">
+        <aside className="row-start-1 min-w-0 scroll-mt-24 lg:sticky lg:top-24 lg:col-start-2 lg:self-start" id="book">
           <SlotPicker key={mode ?? "default"} slug={d.slug} initialMode={mode} />
         </aside>
       </Container>
 
       {related.length > 0 && (
-        <section className="bg-slate-50 py-16">
+        <section className="border-t border-slate-200 bg-surface py-8">
           <Container>
             <h2 className="text-2xl font-extrabold text-ink">You may also consider</h2>
-            <div className="mt-6 grid gap-6 md:grid-cols-3">
-              {related.map((r) => (
-                <DoctorCard key={r.slug} doctor={r} compact />
-              ))}
-            </div>
+            <div className="mt-4"><DoctorPreviewGrid doctors={related} /></div>
           </Container>
         </section>
       )}

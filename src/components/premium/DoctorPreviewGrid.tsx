@@ -4,7 +4,7 @@ import { fee, lowestFee, specializationOf, type DemoDoctor } from "@/lib/demo/da
 
 export function DoctorPreviewGrid({ doctors }: { doctors: DemoDoctor[] }) {
   return (
-    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <ul className={`grid gap-3 sm:grid-cols-2 ${doctors.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
       {doctors.map((doctor) => (
         <li key={doctor.slug}>
           <Link href={`/doctors/${doctor.slug}`} className="group flex h-full flex-col rounded-lg border border-slate-200 p-4 hover:border-brand-blue hover:bg-surface">

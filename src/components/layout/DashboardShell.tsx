@@ -72,8 +72,8 @@ export function DashboardShell({ roles, title, nav, children }: Props) {
               href={item.href}
               onClick={() => setMenuOpen(false)}
               aria-current={active ? "page" : undefined}
-              className={`block rounded-lg px-3 py-2.5 text-sm font-medium ${
-                active ? "bg-brand-blue text-white" : "text-brand-navy hover:bg-slate-100"
+              className={`block rounded-md px-3 py-2.5 text-sm font-semibold ${
+                active ? "bg-surface text-brand-blue ring-1 ring-slate-200" : "text-brand-navy hover:bg-surface"
               }`}
             >
               {item.label}
@@ -86,19 +86,19 @@ export function DashboardShell({ roles, title, nav, children }: Props) {
 
   return (
     <div className="flex min-h-screen bg-surface">
-      <aside className="hidden w-64 shrink-0 border-r border-slate-200 bg-white p-4 lg:block">
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 overflow-y-auto border-r border-slate-200 bg-white p-4 lg:block">
         <Logo />
         <p className="mt-6 mb-2 px-3 text-xs font-semibold tracking-wide text-slate-500 uppercase">{title}</p>
         <nav aria-label={`${title} navigation`}>{navList}</nav>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3">
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3">
           <div className="flex items-center gap-2">
             <button
               type="button"
               className="inline-flex h-11 w-11 items-center justify-center rounded-lg hover:bg-slate-100 lg:hidden"
-              aria-label="Open navigation"
+              aria-label={menuOpen ? "Close navigation" : "Open navigation"}
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen((v) => !v)}
             >
@@ -128,7 +128,7 @@ export function DashboardShell({ roles, title, nav, children }: Props) {
           </nav>
         )}
 
-        <main className="flex-1 p-4 md:p-6">
+        <main className="mx-auto w-full max-w-7xl flex-1 p-4 md:p-6">
           {blockedByMfa ? (
             <div className="mx-auto max-w-xl space-y-4">
               <Alert tone="warning" title="Set up two-step verification to continue">

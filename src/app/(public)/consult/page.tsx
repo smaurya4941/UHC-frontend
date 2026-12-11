@@ -47,7 +47,7 @@ export default function ConsultPage() {
 
   return (
     <div className="bg-white text-slate-800">
-      <section aria-labelledby="consult-title" className="border-b border-slate-200 bg-[#f1f6fa]">
+      <section aria-labelledby="consult-title" className="border-b border-slate-200 bg-surface">
         <div className={`${container} grid gap-6 py-8 sm:py-10 md:grid-cols-[1fr_0.95fr] md:items-center md:gap-10 lg:gap-16`}>
           <div>
             <h1 id="consult-title" className="max-w-lg text-[2.25rem] leading-[1.1] font-bold text-brand-navy sm:text-[2.625rem] lg:text-5xl">

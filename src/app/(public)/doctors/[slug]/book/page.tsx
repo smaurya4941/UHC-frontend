@@ -24,11 +24,11 @@ async function Flow({ params, searchParams }: PageProps<"/doctors/[slug]/book">)
 
   if (!valid) {
     return (
-      <div className="mx-auto max-w-lg rounded-3xl bg-white p-10 text-center shadow-lift">
+      <div className="mx-auto max-w-lg rounded-lg bg-white p-10 text-center">
         <Icon name="calendar" className="mx-auto h-10 w-10 text-brand-blue" />
         <h1 className="mt-4 text-2xl font-extrabold text-ink">Choose a time first</h1>
         <p className="mt-2 text-slate-600">Pick a consultation mode, date and time on the doctor&apos;s profile.</p>
-        <Link href={`/doctors/${slug}#book`} className="mt-6 inline-flex rounded-xl bg-brand-gradient px-6 py-3 font-semibold text-white">
+        <Link href={`/doctors/${slug}#book`} className="mt-6 inline-flex rounded-md bg-brand-blue px-6 py-3 font-semibold text-white">
           Choose a time
         </Link>
       </div>
@@ -39,9 +39,9 @@ async function Flow({ params, searchParams }: PageProps<"/doctors/[slug]/book">)
 
 export default function BookPage(props: PageProps<"/doctors/[slug]/book">) {
   return (
-    <section className="bg-mesh py-12 md:py-16">
+    <section className="bg-surface py-12 md:py-16">
       <Container>
-        <Suspense fallback={<div className="mx-auto h-[600px] max-w-5xl animate-pulse rounded-[2rem] bg-white/60" />}>
+        <Suspense fallback={<div className="mx-auto h-[600px] max-w-5xl animate-pulse rounded-lg bg-white/60" />}>
           <Flow {...props} />
         </Suspense>
       </Container>

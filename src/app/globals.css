@@ -1,20 +1,15 @@
 @import "tailwindcss";
 
-/*
- * UHC design tokens.
- * Brand colours come from the logo (navy + blue + teal), docs/phases/phase-03-ui-ux-design.md §2.
- * The "modern vibrant" demo theme adds accent colours, gradients and display type on top of them.
- * Use them as Tailwind classes: bg-brand-blue, text-brand-navy, bg-accent-coral, font-display ...
- */
+/* UHC palette from the public website section of the design guide. */
 @theme {
   --color-brand-navy: #0b2e59;
   --color-brand-blue: #075da5;
   --color-brand-blue-dark: #054a85;
   --color-brand-teal: #10b8ac;
-  --color-brand-teal-dark: #0c8f86;
-  --color-surface: #f6f9fc;
+  --color-brand-teal-dark: #087d75;
+  --color-surface: #f1f6fa;
 
-  --color-ink: #0f1b3d;
+  --color-ink: #0b2e59;
   --color-accent-violet: #7c5cff;
   --color-accent-coral: #ff6b6b;
   --color-accent-amber: #ffb020;
@@ -79,7 +74,7 @@ h3 {
 
 /* Visible keyboard focus everywhere (accessibility). */
 :focus-visible {
-  outline: 3px solid var(--color-brand-teal);
+  outline: 3px solid var(--color-brand-teal-dark);
   outline-offset: 2px;
 }
 

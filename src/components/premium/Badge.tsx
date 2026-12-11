@@ -6,7 +6,7 @@ const TONE = {
   green: "bg-emerald-50 text-emerald-700 ring-emerald-200",
   amber: "bg-amber-50 text-amber-800 ring-amber-200",
   blue: "bg-sky-50 text-blue-700 ring-sky-200",
-  violet: "bg-violet-50 text-violet-700 ring-violet-200",
+  teal: "bg-surface text-brand-teal-dark ring-slate-200",
   slate: "bg-slate-100 text-slate-700 ring-slate-200",
   red: "bg-rose-50 text-rose-700 ring-rose-200",
 } as const;
@@ -23,7 +23,7 @@ export function Pill({ tone = "slate", icon, children, className = "" }: { tone?
 const STATUS: Record<AppointmentStatus | "in_progress", [keyof typeof TONE, string]> = {
   pending_confirmation: ["amber", "Awaiting confirmation"],
   confirmed: ["green", "Confirmed"],
-  in_progress: ["violet", "In consultation"],
+  in_progress: ["teal", "In consultation"],
   completed: ["blue", "Completed"],
   cancelled: ["slate", "Cancelled"],
   expired: ["slate", "Expired"],
@@ -51,7 +51,7 @@ export function PaymentBadge({ payment }: { payment: PaymentStatus }) {
 
 export function ModeBadge({ mode }: { mode: Mode }) {
   return mode === "online" ? (
-    <Pill tone="violet" icon="video">
+    <Pill tone="teal" icon="video">
       Online
     </Pill>
   ) : (

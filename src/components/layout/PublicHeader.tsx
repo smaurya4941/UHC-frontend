@@ -21,28 +21,23 @@ export function PublicHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const signedIn = status === "authenticated" && user;
-  const plainHeader = pathname === "/" || pathname === "/consult" || pathname === "/clinics";
   const under = (href: string) => pathname === href || pathname.startsWith(href + "/");
   // The doctor directory and profiles belong to the "Consult a Doctor" section.
   const active = (href: string) => under(href) || (href === "/consult" && under("/doctors"));
 
   return (
-    <header className={`sticky top-0 z-40 border-b border-slate-200/70 ${plainHeader ? "bg-white" : "glass"}`}>
+    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-2.5 md:px-8">
         <Logo />
 
-        <nav aria-label="Main" className={`hidden items-center gap-1 lg:flex ${plainHeader ? "" : "rounded-full bg-slate-100/80 p-1"}`}>
+        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
           {NAV.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               aria-current={active(item.href) ? "page" : undefined}
-              className={`px-4 py-2 text-sm font-semibold transition-colors ${
-                plainHeader ? "rounded-md hover:bg-surface" : "rounded-full"
-              } ${
-                active(item.href)
-                  ? plainHeader ? "bg-surface text-brand-blue" : "bg-white text-brand-blue shadow-soft"
-                  : "text-slate-600 hover:text-brand-navy"
+              className={`rounded-md px-4 py-2 text-sm font-semibold transition-colors hover:bg-surface ${
+                active(item.href) ? "bg-surface text-brand-blue" : "text-slate-600 hover:text-brand-navy"
               }`}
             >
               {item.label}
@@ -60,7 +55,7 @@ export function PublicHeader() {
               <ButtonLink href="/login" variant="ghost">
                 Log in
               </ButtonLink>
-              <ButtonLink href="/doctors" variant={plainHeader ? "secondary" : "primary"}>
+              <ButtonLink href="/doctors" variant="secondary">
                 Book a consultation
                 <Icon name="arrowRight" className="h-4 w-4" />
               </ButtonLink>
@@ -105,7 +100,7 @@ export function PublicHeader() {
                 <ButtonLink href="/login" variant="secondary" onClick={() => setOpen(false)}>
                   Log in
                 </ButtonLink>
-                <ButtonLink href="/register" variant={plainHeader ? "secondary" : "primary"} onClick={() => setOpen(false)}>
+                <ButtonLink href="/register" variant="secondary" onClick={() => setOpen(false)}>
                   Register
                 </ButtonLink>
               </>

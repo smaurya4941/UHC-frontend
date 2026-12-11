@@ -42,7 +42,7 @@ export function DoctorAvailability() {
   const [saved, setSaved] = useState<"idle" | "saving" | "saved">("idle");
   const [leaves, setLeaves] = useState<Leave[] | null>(null);
   const [kind, setKind] = useState<"full" | "partial">("full");
-  if (now === null) return <div className="h-[70vh] animate-pulse rounded-3xl bg-slate-100" />;
+  if (now === null) return <div className="h-[70vh] animate-pulse rounded-lg bg-slate-100" />;
 
   const today = istParts(now).ymd;
   const leaveList = leaves ?? [
@@ -83,7 +83,7 @@ export function DoctorAvailability() {
           <button
             onClick={save}
             disabled={hasErrors || saved === "saving"}
-            className="inline-flex items-center gap-2 self-start rounded-xl bg-brand-gradient px-5 py-2.5 text-sm font-semibold text-white shadow-glow disabled:opacity-50"
+            className="inline-flex items-center gap-2 self-start rounded-md bg-brand-blue px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
           >
             {saved === "saving" ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : <Icon name="check" className="h-4 w-4" />}
             {saved === "saved" ? "Saved" : "Save schedule"}
@@ -92,7 +92,7 @@ export function DoctorAvailability() {
       />
 
       {saved === "saved" && (
-        <p role="status" className="mb-4 flex items-center gap-2 rounded-2xl bg-emerald-50 p-4 text-sm font-medium text-emerald-800 ring-1 ring-emerald-200">
+        <p role="status" className="mb-4 flex items-center gap-2 rounded-lg bg-emerald-50 p-4 text-sm font-medium text-emerald-800 ring-1 ring-emerald-200">
           <Icon name="check" className="h-5 w-5" /> Schedule saved. New slots are visible to patients immediately.
         </p>
       )}
@@ -105,7 +105,7 @@ export function DoctorAvailability() {
               const errors = allErrors[d];
               const isOpen = open === d;
               return (
-                <li key={day} className={`rounded-2xl ring-1 transition ${isOpen ? "bg-slate-50/60 ring-brand-blue/30" : "ring-slate-200"}`}>
+                <li key={day} className={`rounded-lg ring-1 transition ${isOpen ? "bg-slate-50/60 ring-brand-blue/30" : "ring-slate-200"}`}>
                   <button type="button" onClick={() => setOpen(isOpen ? -1 : d)} aria-expanded={isOpen} className="flex w-full items-center gap-4 p-4 text-left">
                     <span className="w-28 font-bold text-ink">{day}</span>
                     <span className="flex flex-1 flex-wrap gap-1.5">
@@ -124,7 +124,7 @@ export function DoctorAvailability() {
                   {isOpen && (
                     <div className="space-y-3 px-4 pb-4">
                       {list.map((iv) => (
-                        <div key={iv.id} className="rounded-2xl bg-white p-3 ring-1 ring-slate-200">
+                        <div key={iv.id} className="rounded-lg bg-white p-3 ring-1 ring-slate-200">
                           <div className="flex flex-wrap items-end gap-3">
                             {(["start", "end"] as const).map((k) => (
                               <label key={k} className="text-xs font-semibold text-slate-500">
@@ -134,7 +134,7 @@ export function DoctorAvailability() {
                                   value={iv[k]}
                                   step={300}
                                   onChange={(e) => update(d, (l) => l.map((x) => (x.id === iv.id ? { ...x, [k]: e.target.value } : x)))}
-                                  className="mt-1 block rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold text-ink outline-none focus:border-brand-blue"
+                                  className="mt-1 block rounded-md border border-slate-300 px-3 py-2 text-sm font-semibold text-ink outline-none focus:border-brand-blue"
                                 />
                               </label>
                             ))}
@@ -147,7 +147,7 @@ export function DoctorAvailability() {
                                     type="button"
                                     aria-pressed={on}
                                     onClick={() => update(d, (l) => l.map((x) => (x.id === iv.id ? { ...x, modes: on ? x.modes.filter((y) => y !== m) : [...x.modes, m] } : x)))}
-                                    className={`inline-flex items-center gap-1 rounded-xl px-3 py-2 text-xs font-semibold ring-1 transition ${on ? (m === "online" ? "bg-violet-50 text-violet-700 ring-violet-200" : "bg-teal-50 text-teal-700 ring-teal-200") : "text-slate-400 ring-slate-200"}`}
+                                    className={`inline-flex items-center gap-1 rounded-md px-3 py-2 text-xs font-semibold ring-1 transition ${on ? (m === "online" ? "bg-surface text-brand-blue ring-blue-200" : "bg-surface text-brand-teal-dark ring-teal-200") : "text-slate-400 ring-slate-200"}`}
                                   >
                                     <Icon name={m === "online" ? "video" : "building"} className="h-3.5 w-3.5" />
                                     {m === "online" ? "Online" : "In-clinic"}
@@ -155,7 +155,7 @@ export function DoctorAvailability() {
                                 );
                               })}
                             </div>
-                            <button type="button" onClick={() => update(d, (l) => l.filter((x) => x.id !== iv.id))} className="ml-auto rounded-xl p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label="Remove interval">
+                            <button type="button" onClick={() => update(d, (l) => l.filter((x) => x.id !== iv.id))} className="ml-auto rounded-md p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label="Remove interval">
                               <Icon name="trash" className="h-4 w-4" />
                             </button>
                           </div>
@@ -169,7 +169,7 @@ export function DoctorAvailability() {
                       <button
                         type="button"
                         onClick={() => update(d, (l) => [...l, { id: Date.now(), start: l.length ? l[l.length - 1].end : "09:00", end: l.length ? "20:00" : "13:00", modes: ["online", "in_clinic"] }])}
-                        className="inline-flex items-center gap-1.5 rounded-xl border-2 border-dashed border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 hover:border-brand-blue hover:text-brand-blue"
+                        className="inline-flex items-center gap-1.5 rounded-md border-2 border-dashed border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 hover:border-brand-blue hover:text-brand-blue"
                       >
                         <Icon name="plus" className="h-4 w-4" /> Add interval
                       </button>
@@ -188,8 +188,8 @@ export function DoctorAvailability() {
           <Panel title="Leave & exceptions">
             <ul className="space-y-2">
               {leaveList.map((l) => (
-                <li key={l.date + l.note} className="flex items-center gap-3 rounded-2xl bg-slate-50 p-3">
-                  <span className="flex w-12 shrink-0 flex-col items-center rounded-xl bg-white py-1.5 shadow-soft">
+                <li key={l.date + l.note} className="flex items-center gap-3 rounded-lg bg-slate-50 p-3">
+                  <span className="flex w-12 shrink-0 flex-col items-center rounded-md bg-white py-1.5">
                     <span className="text-[10px] font-bold text-rose-500 uppercase">{formatDay(l.date, { month: "short" })}</span>
                     <span className="font-display font-extrabold text-ink">{formatDay(l.date, { day: "numeric" })}</span>
                   </span>
@@ -204,24 +204,24 @@ export function DoctorAvailability() {
               ))}
             </ul>
 
-            <form onSubmit={addLeave} className="mt-5 space-y-3 rounded-2xl border border-slate-200 p-4">
+            <form onSubmit={addLeave} className="mt-5 space-y-3 rounded-lg border border-slate-200 p-4">
               <p className="text-sm font-bold text-ink">Add leave</p>
-              <input name="date" type="date" required min={today} className="block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand-blue" aria-label="Date" />
-              <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+              <input name="date" type="date" required min={today} className="block w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand-blue" aria-label="Date" />
+              <div className="grid grid-cols-2 gap-1 rounded-md bg-slate-100 p-1 text-xs font-semibold">
                 {(["full", "partial"] as const).map((k) => (
-                  <button key={k} type="button" onClick={() => setKind(k)} aria-pressed={kind === k} className={`rounded-lg py-2 ${kind === k ? "bg-white text-brand-blue shadow-soft" : "text-slate-600"}`}>
+                  <button key={k} type="button" onClick={() => setKind(k)} aria-pressed={kind === k} className={`rounded-lg py-2 ${kind === k ? "bg-white text-brand-blue" : "text-slate-600"}`}>
                     {k === "full" ? "Full day" : "Part of day"}
                   </button>
                 ))}
               </div>
               {kind === "partial" && (
                 <div className="grid grid-cols-2 gap-2">
-                  <input name="from" type="time" defaultValue="09:00" className="rounded-xl border border-slate-300 px-3 py-2 text-sm" aria-label="From" />
-                  <input name="to" type="time" defaultValue="11:00" className="rounded-xl border border-slate-300 px-3 py-2 text-sm" aria-label="Until" />
+                  <input name="from" type="time" defaultValue="09:00" className="rounded-md border border-slate-300 px-3 py-2 text-sm" aria-label="From" />
+                  <input name="to" type="time" defaultValue="11:00" className="rounded-md border border-slate-300 px-3 py-2 text-sm" aria-label="Until" />
                 </div>
               )}
-              <input name="note" placeholder="Private note (optional)" className="block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand-blue" aria-label="Note" />
-              <button className="w-full rounded-xl bg-brand-navy py-2.5 text-sm font-semibold text-white hover:bg-brand-blue">Add leave</button>
+              <input name="note" placeholder="Private note (optional)" className="block w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand-blue" aria-label="Note" />
+              <button className="w-full rounded-md bg-brand-navy py-2.5 text-sm font-semibold text-white hover:bg-brand-blue">Add leave</button>
             </form>
           </Panel>
 

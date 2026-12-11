@@ -19,7 +19,7 @@ const CHECKLIST = [
   "In-clinic location assigned",
   "Published by UHC admin",
 ];
-const field = "mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-ink outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/20";
+const field = "mt-1.5 block w-full rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-ink outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/20";
 
 export function DoctorProfile() {
   const me = doctorBySlug(DOCTOR_ME)!;
@@ -33,7 +33,7 @@ export function DoctorProfile() {
         title="Professional profile"
         subtitle="What patients see on your public profile."
         action={
-          <Link href={`/doctors/${me.slug}`} className="inline-flex items-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-ink shadow-soft hover:border-brand-blue/40">
+          <Link href={`/doctors/${me.slug}`} className="inline-flex items-center gap-2 self-start rounded-md border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-ink hover:border-brand-blue/40">
             <Icon name="external" className="h-4 w-4" /> View public profile
           </Link>
         }
@@ -41,12 +41,12 @@ export function DoctorProfile() {
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div className="space-y-6">
-          <section className="relative overflow-hidden rounded-[2rem] bg-white shadow-soft ring-1 ring-slate-200/70">
-            <div className="h-28 bg-vibrant-gradient" />
+          <section className="relative overflow-hidden rounded-lg bg-white ring-1 ring-slate-200/70">
+            <div className="h-28 bg-brand-navy" />
             <div className="px-6 pb-6">
               <div className="-mt-12 flex items-end justify-between gap-4">
-                <Avatar initials={me.initials} tone={me.tone} size="xl" className="ring-4 ring-white" />
-                <button className="inline-flex items-center gap-1.5 rounded-xl bg-slate-100 px-3 py-2 text-sm font-semibold text-ink hover:bg-slate-200">
+                <Avatar initials={me.initials} size="xl" className="ring-4 ring-white" />
+                <button className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-3 py-2 text-sm font-semibold text-ink hover:bg-slate-200">
                   <Icon name="edit" className="h-4 w-4" /> Change photo
                 </button>
               </div>
@@ -85,14 +85,14 @@ export function DoctorProfile() {
                 <input defaultValue={me.focus.join(", ")} className={field} />
               </label>
               <div className="flex items-center gap-3 sm:col-span-2">
-                <button className="rounded-xl bg-brand-gradient px-6 py-2.5 text-sm font-semibold text-white shadow-glow">Save changes</button>
+                <button className="rounded-md bg-brand-blue px-6 py-2.5 text-sm font-semibold text-white">Save changes</button>
                 {saved && (
                   <span role="status" className="inline-flex items-center gap-1 text-sm font-semibold text-emerald-700">
                     <Icon name="check" className="h-4 w-4" /> Saved
                   </span>
                 )}
               </div>
-              <p className="flex items-start gap-2 rounded-2xl bg-amber-50 p-3 text-xs text-amber-900 sm:col-span-2">
+              <p className="flex items-start gap-2 rounded-lg bg-amber-50 p-3 text-xs text-amber-900 sm:col-span-2">
                 <Icon name="info" className="h-4 w-4 shrink-0" /> Changing your name, qualifications or registration sends your profile back for review and hides it until UHC approves.
               </p>
             </form>
@@ -101,10 +101,10 @@ export function DoctorProfile() {
           <Panel title="Consultation services">
             <div className="grid gap-4 md:grid-cols-2">
               {services.map((s, i) => (
-                <div key={s.mode} className={`rounded-2xl p-5 ring-1 transition ${s.enabled ? "bg-white ring-slate-200" : "bg-slate-50 ring-slate-200 opacity-70"}`}>
+                <div key={s.mode} className={`rounded-lg p-5 ring-1 transition ${s.enabled ? "bg-white ring-slate-200" : "bg-slate-50 ring-slate-200 opacity-70"}`}>
                   <div className="flex items-center justify-between">
                     <span className="flex items-center gap-2 font-bold text-ink">
-                      <span className={`flex h-9 w-9 items-center justify-center rounded-xl text-white ${s.mode === "online" ? "bg-accent-violet" : "bg-brand-teal-dark"}`}>
+                      <span className={`flex h-9 w-9 items-center justify-center rounded-md text-white ${s.mode === "online" ? "bg-brand-blue" : "bg-brand-teal-dark"}`}>
                         <Icon name={s.mode === "online" ? "video" : "building"} className="h-4 w-4" />
                       </span>
                       {modeLabel(s.mode)}
@@ -154,7 +154,7 @@ export function DoctorProfile() {
 
         <div className="space-y-6">
           <Panel title="Profile status">
-            <div className="flex items-center gap-3 rounded-2xl bg-emerald-50 p-4 ring-1 ring-emerald-200">
+            <div className="flex items-center gap-3 rounded-lg bg-emerald-50 p-4 ring-1 ring-emerald-200">
               <span className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-500 text-white">
                 <Icon name="shield" />
               </span>
@@ -181,8 +181,8 @@ export function DoctorProfile() {
                 ["Medical registration", "Verified"],
                 ["Qualification certificate", "Verified"],
               ].map(([k, v]) => (
-                <li key={k} className="flex items-center gap-3 rounded-2xl bg-slate-50 p-3">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-brand-blue shadow-soft">
+                <li key={k} className="flex items-center gap-3 rounded-lg bg-slate-50 p-3">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-md bg-white text-brand-blue">
                     <Icon name="file" className="h-5 w-5" />
                   </span>
                   <span className="flex-1 text-sm">

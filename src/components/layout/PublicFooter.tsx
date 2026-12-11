@@ -36,8 +36,6 @@ export async function PublicFooter() {
 
   return (
     <footer className="relative mt-auto overflow-hidden bg-ink text-slate-300">
-      <div className="pointer-events-none absolute -top-40 -left-40 h-96 w-96 rounded-full bg-brand-blue/30 blur-3xl [body:has(#home-title)_&]:hidden" />
-      <div className="pointer-events-none absolute -right-32 -bottom-40 h-96 w-96 rounded-full bg-brand-teal/20 blur-3xl [body:has(#home-title)_&]:hidden" />
       <div className="relative mx-auto grid max-w-7xl gap-10 px-5 py-16 md:px-8 lg:grid-cols-[minmax(0,1.4fr)_repeat(3,1fr)]">
         <div>
           <div className="inline-block rounded-2xl bg-white px-4 py-2">

@@ -61,7 +61,7 @@ const modes: { href: string; image: string; alt: string; icon: IconName; title: 
     alt: "A doctor smiling while talking to a patient across a desk",
     icon: "stethoscope",
     title: "Visit at UHC Tower",
-    points: ["When the doctor needs to examine you", "UHC Tower, Sector 62, Noida", "Reception helps you on arrival"],
+    points: ["When the doctor needs to examine you", "UHC Tower, Sector 18, Noida", "Reception helps you on arrival"],
     cta: "Find in-clinic doctors",
   },
 ];

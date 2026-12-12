@@ -388,7 +388,7 @@ export const FAQS = [
 
 /** Demo contact details, used until admins enter real ones in backend settings (GET /site-info). */
 export const DEMO_CONTACT = {
-  address: "UHC Tower, Sector 62, Noida, Uttar Pradesh 201309 (demo address)",
+  address: "CIPL Office, Sector 18, Noida, Uttar Pradesh 201301 (demo address)",
   contact_phone: "+91 120 400 0000",
   contact_email: "care@uhc.example.com",
   hours: "Mon–Sat 8:00 AM – 9:00 PM · Sun 9:00 AM – 2:00 PM",

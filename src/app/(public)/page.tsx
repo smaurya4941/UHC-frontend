@@ -70,7 +70,7 @@ export default function HomePage() {
           <div className="min-w-0">
             <p className="flex items-center gap-1.5 text-sm font-semibold text-brand-teal-dark">
               <Icon name="mapPin" className="h-4 w-4 shrink-0" />
-              UHC Tower, Sector 62, Noida
+              UHC Tower, Sector 18, Noida
             </p>
             <h1 id="home-title" className="mt-3 max-w-xl text-[2.375rem] leading-[1.1] font-bold text-balance text-brand-navy sm:text-5xl">
               See a specialist online or at our Noida clinic
@@ -139,7 +139,7 @@ export default function HomePage() {
           </Link>
 
           {[
-            { href: "/doctors?mode=in_clinic", image: "/home/clinic-visit.webp", alt: "A doctor and a patient during an in-person visit", title: "Visit the clinic", text: "In-person appointments at UHC Tower, Sector 62.", cta: "Find in-clinic doctors" },
+            { href: "/doctors?mode=in_clinic", image: "/home/clinic-visit.webp", alt: "A doctor and a patient during an in-person visit", title: "Visit the clinic", text: "In-person appointments at UHC Tower, Sector 18.", cta: "Find in-clinic doctors" },
             { href: "/clinics", image: "/home/clinic-lobby.webp", alt: "A clinic reception with a waiting area", title: "Rent a clinic", text: "For doctors: furnished rooms with a shared reception.", cta: "See available clinics" },
           ].map((card) => (
             <Link key={card.title} href={card.href} className="group grid overflow-hidden rounded-2xl border border-slate-200 bg-white sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)]">

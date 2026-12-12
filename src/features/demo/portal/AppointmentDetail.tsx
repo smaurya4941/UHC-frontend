@@ -101,7 +101,7 @@ export function AppointmentDetail({ reference }: { reference: string }) {
                   </span>
                   <div className="text-sm text-slate-700">
                     <p className="font-bold text-ink">{a.doctorObj.room}, UHC Tower</p>
-                    <p>Sector 62, Noida (demo address). Please check in at the ground-floor reception 10 minutes early.</p>
+                    <p>CIPL Office, Sector 18, Noida (demo address). Please check in at the ground-floor reception 10 minutes early.</p>
                   </div>
                 </div>
               )}

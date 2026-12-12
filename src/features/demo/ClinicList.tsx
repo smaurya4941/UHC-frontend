@@ -65,7 +65,7 @@ export function ClinicList({ children }: { children: ReactNode }) {
         <div className={`${container} relative`}>
           <div className="max-w-2xl">
           <p className="flex items-center gap-1.5 text-sm font-semibold text-brand-teal">
-            <Icon name="mapPin" className="h-4 w-4 shrink-0" /> UHC Tower, Sector 62, Noida
+            <Icon name="mapPin" className="h-4 w-4 shrink-0" /> UHC Tower, Sector 18, Noida
           </p>
           <h1 id="clinic-directory-title" className="mt-3 text-[2.375rem] leading-[1.1] font-bold sm:text-5xl">
             Your own clinic, ready to start
@@ -209,7 +209,7 @@ export function ClinicList({ children }: { children: ReactNode }) {
           <h2 className="text-lg font-bold text-brand-navy">Renting at UHC Tower</h2>
           <p className="mt-2 flex items-center gap-2 text-sm text-slate-700">
             <Icon name="mapPin" className="h-4 w-4 shrink-0 text-brand-blue" />
-            Sector 62, Noida, Uttar Pradesh
+            CIPL Office, Sector 18, Noida, Uttar Pradesh
           </p>
           <p className="mt-4 border-t border-slate-200 pt-4 text-sm text-slate-700">
             Monthly rent includes a furnished room, shared reception, waiting lounge, housekeeping and Wi-Fi.

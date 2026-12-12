@@ -286,6 +286,8 @@ export type DemoClinic = {
   tone: Tone;
   suits: string;
   facilities: { icon: IconName; label: string }[];
+  /** Room photo in public/clinics/rooms (Pexels stock until the client supplies real photos). */
+  image: string;
 };
 
 const STANDARD: DemoClinic["facilities"] = [
@@ -295,12 +297,12 @@ const STANDARD: DemoClinic["facilities"] = [
 ];
 
 export const CLINICS: DemoClinic[] = [
-  { slug: "clinic-105", name: "Clinic 105", floor: 1, area_sqft: 180, rent_minor: 4500000, status: "available", tone: "teal", suits: "General practice, paediatrics", facilities: [...STANDARD, { icon: "droplet", label: "Wash basin" }] },
-  { slug: "clinic-207", name: "Clinic 207", floor: 2, area_sqft: 220, rent_minor: 5500000, status: "available", tone: "violet", suits: "Gynaecology, dermatology", facilities: [...STANDARD, { icon: "lock", label: "Attached exam room" }] },
-  { slug: "clinic-214", name: "Clinic 214", floor: 2, area_sqft: 160, rent_minor: 4000000, status: "reserved", tone: "amber", suits: "Counselling, online practice", facilities: STANDARD },
-  { slug: "clinic-308", name: "Clinic 308", floor: 3, area_sqft: 260, rent_minor: 6500000, status: "available", tone: "coral", suits: "Orthopaedics, physiotherapy", facilities: [...STANDARD, { icon: "lift", label: "Stretcher-sized lift" }] },
-  { slug: "clinic-312", name: "Clinic 312", floor: 3, area_sqft: 200, rent_minor: 5000000, status: "occupied", tone: "blue", suits: "ENT, ophthalmology", facilities: [...STANDARD, { icon: "droplet", label: "Wash basin" }] },
-  { slug: "clinic-401", name: "Clinic 401", floor: 4, area_sqft: 300, rent_minor: 7500000, status: "available", tone: "pink", suits: "Dental, minor procedures", facilities: [...STANDARD, { icon: "zap", label: "Power backup" }] },
+  { slug: "clinic-105", name: "Clinic 105", floor: 1, area_sqft: 180, rent_minor: 4500000, status: "available", tone: "teal", suits: "General practice, paediatrics", facilities: [...STANDARD, { icon: "droplet", label: "Wash basin" }], image: "/clinics/rooms/clinic-105.webp" },
+  { slug: "clinic-207", name: "Clinic 207", floor: 2, area_sqft: 220, rent_minor: 5500000, status: "available", tone: "violet", suits: "Gynaecology, dermatology", facilities: [...STANDARD, { icon: "lock", label: "Attached exam room" }], image: "/clinics/rooms/clinic-207.webp" },
+  { slug: "clinic-214", name: "Clinic 214", floor: 2, area_sqft: 160, rent_minor: 4000000, status: "reserved", tone: "amber", suits: "Counselling, online practice", facilities: STANDARD, image: "/clinics/rooms/clinic-214.webp" },
+  { slug: "clinic-308", name: "Clinic 308", floor: 3, area_sqft: 260, rent_minor: 6500000, status: "available", tone: "coral", suits: "Orthopaedics, physiotherapy", facilities: [...STANDARD, { icon: "lift", label: "Stretcher-sized lift" }], image: "/clinics/rooms/clinic-308.webp" },
+  { slug: "clinic-312", name: "Clinic 312", floor: 3, area_sqft: 200, rent_minor: 5000000, status: "occupied", tone: "blue", suits: "ENT, ophthalmology", facilities: [...STANDARD, { icon: "droplet", label: "Wash basin" }], image: "/clinics/rooms/clinic-312.webp" },
+  { slug: "clinic-401", name: "Clinic 401", floor: 4, area_sqft: 300, rent_minor: 7500000, status: "available", tone: "pink", suits: "Dental, minor procedures", facilities: [...STANDARD, { icon: "zap", label: "Power backup" }], image: "/clinics/rooms/clinic-401.webp" },
 ];
 
 export const BUILDING_FACILITIES: { icon: IconName; title: string; text: string }[] = [

@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Icon } from "@/components/ui/Icon";
@@ -16,8 +17,8 @@ const quickSearches = ["General practice", "Dermatology", "Dental"];
 
 const statuses = {
   available: { label: "Available", color: "bg-emerald-50 text-emerald-800" },
-  reserved: { label: "Reserved", color: "bg-slate-100 text-slate-700" },
-  occupied: { label: "Occupied", color: "bg-slate-100 text-slate-700" },
+  reserved: { label: "Reserved", color: "bg-amber-50 text-amber-800" },
+  occupied: { label: "Occupied", color: "bg-white text-slate-700" },
 };
 
 const sorts: Record<string, (a: DemoClinic, b: DemoClinic) => number> = {
@@ -57,20 +58,23 @@ export function ClinicList({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <section aria-labelledby="clinic-directory-title" className="bg-brand-navy py-8 text-white sm:py-11">
-        <div className="mx-auto w-full max-w-4xl px-5 md:px-8">
-          <h1 id="clinic-directory-title" className="text-center text-3xl leading-tight font-bold sm:text-[2.5rem]">
-            Find a clinic to rent
+      <section aria-labelledby="clinic-directory-title" className="relative overflow-hidden bg-brand-navy py-12 text-white sm:py-16 lg:py-20">
+        {/* Stock photo (Pexels 31730305); replace with a photo of the real building. */}
+        <Image src="/clinics/building.webp" alt="" fill priority sizes="100vw" className="object-cover object-center" />
+        <div className="absolute inset-0 bg-gradient-to-r from-brand-navy via-brand-navy/85 to-brand-navy/40" aria-hidden="true" />
+        <div className={`${container} relative`}>
+          <div className="max-w-2xl">
+          <p className="flex items-center gap-1.5 text-sm font-semibold text-brand-teal">
+            <Icon name="mapPin" className="h-4 w-4 shrink-0" /> UHC Tower, Sector 62, Noida
+          </p>
+          <h1 id="clinic-directory-title" className="mt-3 text-[2.375rem] leading-[1.1] font-bold sm:text-5xl">
+            Your own clinic, ready to start
           </h1>
-          <p className="mx-auto mt-2 max-w-lg text-center text-sm text-slate-200 sm:text-base">
-            Compare furnished consultation rooms at UHC Tower, Noida.
+          <p className="mt-4 max-w-lg text-lg text-blue-50">
+            Furnished consultation rooms for monthly rent, with a shared reception, waiting lounges and parking for your patients.
           </p>
 
-          <form role="search" aria-label="Search clinic rooms" onSubmit={search} className="mt-5 grid overflow-hidden rounded-md bg-white text-brand-navy focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-white sm:grid-cols-[auto_1fr_auto]">
-            <div className="flex min-h-11 items-center gap-2.5 border-b border-slate-200 px-3.5 text-sm font-semibold sm:border-r sm:border-b-0 sm:px-4">
-              <Icon name="mapPin" className="h-5 w-5 shrink-0 text-brand-blue" />
-              Sector 62, Noida
-            </div>
+          <form role="search" aria-label="Search clinic rooms" onSubmit={search} className="mt-7 grid gap-1.5 overflow-hidden rounded-xl bg-white p-1.5 text-brand-navy shadow-lg focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-white sm:grid-cols-[1fr_auto]">
             <label className="flex min-w-0 items-center gap-2.5 px-3.5 sm:px-4">
               <Icon name="search" className="h-5 w-5 shrink-0 text-slate-500" />
               <span className="sr-only">Search by clinic, speciality or facility</span>
@@ -82,13 +86,13 @@ export function ClinicList({ children }: { children: ReactNode }) {
                 className="min-h-12 min-w-0 flex-1 text-sm focus-visible:outline-offset-[-3px]"
               />
             </label>
-            <button className="min-h-11 bg-brand-blue px-6 font-semibold text-white hover:bg-brand-blue-dark focus-visible:outline-offset-[-4px] sm:min-h-12">
+            <button className="min-h-12 rounded-lg bg-brand-blue px-6 font-semibold text-white hover:bg-brand-blue-dark focus-visible:outline-offset-[-4px]">
               Search clinics
             </button>
           </form>
 
-          <div className="mt-2 flex flex-wrap items-center gap-x-4 text-sm">
-            <span className="text-slate-200">Search by speciality</span>
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 text-sm">
+            <span className="text-blue-100">Rooms set up for</span>
             {quickSearches.map((item) => (
               <button
                 key={item}
@@ -99,6 +103,7 @@ export function ClinicList({ children }: { children: ReactNode }) {
                 {item}
               </button>
             ))}
+          </div>
           </div>
         </div>
       </section>
@@ -155,27 +160,21 @@ export function ClinicList({ children }: { children: ReactNode }) {
               <p className="mt-1 text-sm text-slate-600">Try another clinic, speciality, floor, or availability.</p>
             </div>
           ) : (
-            <ul className="divide-y divide-slate-200 overflow-hidden rounded-lg border border-slate-200">
+            <ul className="space-y-4">
               {shown.map((clinic) => {
                 const available = clinic.status === "available";
                 const badge = statuses[clinic.status];
 
                 return (
-                  <li key={clinic.slug} className="grid gap-4 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-5">
-                    <div className="min-w-0">
-                      <div className="flex items-start gap-3">
-                        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-md bg-[#eaf2f9] text-brand-blue">
-                          <Icon name="building" className="h-6 w-6" />
-                        </span>
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                            <h3 className="text-lg leading-tight font-bold text-brand-navy">{clinic.name}</h3>
-                            <span className={`rounded-sm px-1.5 py-0.5 text-xs font-semibold ${badge.color}`}>{badge.label}</span>
-                          </div>
-                          <p className="mt-0.5 text-sm text-slate-600">Floor {clinic.floor} · {clinic.area_sqft} sq ft</p>
-                        </div>
-                      </div>
-                      <p className="mt-2 text-sm font-medium text-slate-800">{clinic.suits}</p>
+                  <li key={clinic.slug} className="grid overflow-hidden rounded-xl border border-slate-200 bg-white sm:grid-cols-[14rem_minmax(0,1fr)] md:grid-cols-[16rem_minmax(0,1fr)_auto]">
+                    <div className="relative aspect-[4/3] sm:row-span-2 sm:aspect-auto sm:min-h-44 md:row-span-1">
+                      <Image src={clinic.image} alt={`${clinic.name} consultation room`} fill sizes="(max-width: 639px) 100vw, 256px" className={`object-cover ${available ? "" : "grayscale-[40%]"}`} />
+                      <span className={`absolute top-3 left-3 rounded-full px-2.5 py-1 text-xs font-semibold shadow-sm ${badge.color}`}>{badge.label}</span>
+                    </div>
+                    <div className="min-w-0 p-4 sm:p-5">
+                      <h3 className="text-xl leading-tight font-bold text-brand-navy">{clinic.name}</h3>
+                      <p className="mt-1 text-sm text-slate-600">Floor {clinic.floor} · {clinic.area_sqft} sq ft</p>
+                      <p className="mt-3 text-sm text-slate-800"><span className="text-slate-500">Suits:</span> <span className="font-medium">{clinic.suits}</span></p>
                       <ul className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600">
                         {clinic.facilities.map((facility) => (
                           <li key={facility.label} className="flex items-center gap-1">
@@ -186,7 +185,7 @@ export function ClinicList({ children }: { children: ReactNode }) {
                       </ul>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-3 sm:flex-col sm:items-end sm:border-0 sm:pt-0">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 px-4 py-3 sm:col-start-2 sm:px-5 md:col-start-auto md:flex-col md:items-end md:justify-center md:border-t-0 md:border-l md:py-5">
                       <p className="text-sm whitespace-nowrap text-slate-600">
                         <strong className="text-lg text-brand-navy">{fee(clinic.rent_minor)}</strong> / month
                       </p>
@@ -206,7 +205,7 @@ export function ClinicList({ children }: { children: ReactNode }) {
           )}
         </section>
 
-        <aside aria-label="Renting at UHC Tower" className="rounded-lg border border-slate-200 bg-surface p-5">
+        <aside aria-label="Renting at UHC Tower" className="rounded-xl border border-slate-200 bg-surface p-5 lg:sticky lg:top-24">
           <h2 className="text-lg font-bold text-brand-navy">Renting at UHC Tower</h2>
           <p className="mt-2 flex items-center gap-2 text-sm text-slate-700">
             <Icon name="mapPin" className="h-4 w-4 shrink-0 text-brand-blue" />
@@ -224,7 +223,7 @@ export function ClinicList({ children }: { children: ReactNode }) {
 
       {children}
 
-      <section id="enquiry" tabIndex={-1} aria-labelledby="enquiry-title" className="scroll-mt-24 border-y border-slate-200 bg-surface py-9 md:py-11">
+      <section id="enquiry" tabIndex={-1} aria-labelledby="enquiry-title" className="scroll-mt-24 border-b border-slate-200 bg-white py-14 md:py-16">
         <div className={`${container} grid gap-6 md:grid-cols-[1fr_1.5fr] md:gap-10`}>
           <div>
             <h2 id="enquiry-title" className="text-2xl leading-tight font-bold text-brand-navy">Plan a clinic visit</h2>

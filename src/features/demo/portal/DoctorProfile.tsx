@@ -33,7 +33,7 @@ export function DoctorProfile() {
         title="Professional profile"
         subtitle="What patients see on your public profile."
         action={
-          <Link href={`/doctors/${me.slug}`} className="inline-flex items-center gap-2 self-start rounded-md border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-ink hover:border-brand-blue/40">
+          <Link href={`/demo/doctors/${me.slug}`} className="inline-flex items-center gap-2 self-start rounded-md border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-ink hover:border-brand-blue/40">
             <Icon name="external" className="h-4 w-4" /> View public profile
           </Link>
         }

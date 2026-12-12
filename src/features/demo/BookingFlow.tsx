@@ -192,7 +192,7 @@ export function BookingFlow({ slug, mode, date, time }: { slug: string; mode: Mo
           </p>
 
           <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:justify-between">
-            <Link href={`/doctors/${slug}?mode=${mode}#book`} className="inline-flex items-center justify-center gap-2 rounded-md px-5 py-3 font-semibold text-slate-600 hover:bg-slate-50">
+            <Link href={`/demo/doctors/${slug}?mode=${mode}#book`} className="inline-flex items-center justify-center gap-2 rounded-md px-5 py-3 font-semibold text-slate-600 hover:bg-slate-50">
               <Icon name="arrowLeft" className="h-4 w-4" /> Change time
             </Link>
             <button

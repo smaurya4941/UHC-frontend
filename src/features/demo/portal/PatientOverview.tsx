@@ -185,7 +185,7 @@ export function PatientOverview() {
                   <strong className="block truncate text-ink">{d.name}</strong>
                   <span className="text-slate-500">{specializationOf(d.specialization).name}</span>
                 </span>
-                <Link href={`/doctors/${d.slug}#book`} className="rounded-md bg-blue-50 px-3 py-1.5 text-xs font-bold text-brand-blue hover:bg-blue-100">
+                <Link href={`/demo/doctors/${d.slug}#book`} className="rounded-md bg-blue-50 px-3 py-1.5 text-xs font-bold text-brand-blue hover:bg-blue-100">
                   Book again
                 </Link>
               </li>

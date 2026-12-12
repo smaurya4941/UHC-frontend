@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { Icon } from "@/components/ui/Icon";
 import { getSiteInfo } from "@/lib/site";
-import { DEMO_CONTACT, SPECIALIZATIONS } from "@/lib/demo/data";
+import { DEMO_CONTACT } from "@/lib/demo/data";
+import { PublicSpecialties } from "@/features/doctors/PublicCatalog";
 
 export async function PublicFooter() {
   const site = await getSiteInfo();
@@ -13,7 +15,7 @@ export async function PublicFooter() {
   const columns = [
     {
       title: "Consult",
-      links: [{ href: "/consult", label: "Consult a doctor" }, { href: "/doctors", label: "Find a doctor" }, ...SPECIALIZATIONS.slice(0, 4).map((s) => ({ href: `/doctors?specialization=${s.slug}`, label: s.name }))],
+      links: [{ href: "/consult", label: "Consult a doctor" }, { href: "/doctors", label: "Find a doctor" }],
     },
     {
       title: "Practice with us",
@@ -75,6 +77,15 @@ export async function PublicFooter() {
                   </Link>
                 </li>
               ))}
+              {col.title === "Consult" && (
+                <Suspense>
+                  <PublicSpecialties>{(specialties) => specialties.slice(0, 4).map(({ slug, name }) => (
+                    <li key={slug}>
+                      <Link className="transition-colors hover:text-white" href={`/doctors?specialization=${encodeURIComponent(slug)}`}>{name}</Link>
+                    </li>
+                  ))}</PublicSpecialties>
+                </Suspense>
+              )}
             </ul>
           </nav>
         ))}

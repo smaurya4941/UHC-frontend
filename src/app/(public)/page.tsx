@@ -1,10 +1,10 @@
 ﻿import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { DoctorPreviewGrid } from "@/components/premium/DoctorPreviewGrid";
+import { FeaturedDoctors, PublicSpecialties, specialtyIcon } from "@/features/doctors/PublicCatalog";
 import { Icon, type IconName } from "@/components/ui/Icon";
-import { CONCERNS, fromFee, lowestModeFee } from "@/lib/demo/catalog";
-import { CLINICS, DEMO_CONTACT, DOCTORS, SPECIALIZATIONS, fee, specializationOf } from "@/lib/demo/data";
+import { CONCERNS } from "@/lib/demo/catalog";
+import { CLINICS, DEMO_CONTACT, fee } from "@/lib/demo/data";
 import { getSiteInfo } from "@/lib/site";
 
 const container = "mx-auto w-full max-w-7xl px-5 md:px-8";
@@ -48,7 +48,7 @@ export default function HomePage() {
               Find a doctor online or in Noida
             </h1>
             <p className="mt-3 max-w-lg text-base leading-relaxed text-slate-700">
-              Book a video consultation or an in-person visit at Unified Health Clinics. Compare fees and appointment times before you book.
+              Find a specialist for a video consultation or an in-person visit at Unified Health Clinics. Compare fees and check available times.
             </p>
 
             <form action="/doctors" role="search" aria-label="Find a doctor" className="mt-5 flex max-w-xl flex-wrap rounded-md border border-slate-400 bg-white focus-within:border-brand-blue">
@@ -67,14 +67,17 @@ export default function HomePage() {
               </button>
             </form>
 
-            <div className="mt-2 flex flex-wrap items-center gap-x-3 text-xs">
-              <span className="w-full font-medium text-slate-600 sm:w-auto">Popular specialities</span>
-              {popularSpecialities.map((slug) => (
-                <Link key={slug} href={`/doctors?specialization=${slug}`} className="inline-flex min-h-9 items-center font-semibold text-brand-blue hover:underline">
-                  {specializationOf(slug).name}
-                </Link>
-              ))}
-            </div>
+            <Suspense>
+              <PublicSpecialties>{(specialties) => (
+                <div className="mt-2 flex flex-wrap items-center gap-x-3 text-xs">
+                  {specialties.filter(({ slug }) => popularSpecialities.includes(slug)).map(({ slug, name }) => (
+                    <Link key={slug} href={`/doctors?specialization=${encodeURIComponent(slug)}`} className="inline-flex min-h-9 items-center font-semibold text-brand-blue hover:underline">
+                      {name}
+                    </Link>
+                  ))}
+                </div>
+              )}</PublicSpecialties>
+            </Suspense>
           </div>
 
           <figure className="hidden md:block">
@@ -112,69 +115,67 @@ export default function HomePage() {
         </ul>
       </nav>
 
-      <section aria-labelledby="home-concerns" className={`${container} py-8 md:py-10`}>
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
-          <div>
-            <h2 id="home-concerns" className={heading}>Common health concerns</h2>
-            <p className="mt-1 text-sm text-slate-600">Choose a concern to find doctors who can help.</p>
-          </div>
-          <Link href="/consult" className={secondaryLink}>
-            Explore consultations <Icon name="arrowRight" className="h-4 w-4" />
-          </Link>
-        </div>
+      <Suspense>
+        <PublicSpecialties>{(specialties) => {
+          const concerns = CONCERNS.filter((concern) => specialties.some((specialty) => specialty.slug === concern.spec));
+          return (
+            <>
+              {concerns.length > 0 && <section aria-labelledby="home-concerns" className={`${container} py-8 md:py-10`}>
+                <div className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+                  <div>
+                    <h2 id="home-concerns" className={heading}>Common health concerns</h2>
+                    <p className="mt-1 text-sm text-slate-600">Choose a concern to find doctors who can help.</p>
+                  </div>
+                  <Link href="/consult" className={secondaryLink}>
+                    Explore consultations <Icon name="arrowRight" className="h-4 w-4" />
+                  </Link>
+                </div>
 
-        <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-          {CONCERNS.map((concern) => {
-            const online = fromFee(concern.spec, "online");
-            const mode = online !== null ? "online" : "in_clinic";
-            const price = online ?? fromFee(concern.spec, "in_clinic");
+                <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+                  {concerns.map((concern) => (
+                      <li key={concern.title}>
+                        <Link href={`/doctors?specialization=${concern.spec}`} className="group flex h-full min-h-16 items-center gap-3 rounded-md border border-slate-200 px-3 py-2.5 hover:border-brand-blue hover:bg-surface">
+                          <Icon name={specialtyIcon(concern.spec)} className="h-5 w-5 shrink-0 text-brand-blue" />
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-sm leading-snug font-semibold text-brand-navy">{concern.title}</span>
+                          </span>
+                          <Icon name="chevronRight" className="h-4 w-4 shrink-0 text-slate-500 group-hover:text-brand-blue" />
+                        </Link>
+                      </li>
+                  ))}
+                </ul>
+              </section>}
 
-            return (
-              <li key={concern.title}>
-                <Link href={`/doctors?specialization=${concern.spec}&mode=${mode}`} className="group flex h-full min-h-16 items-center gap-3 rounded-md border border-slate-200 px-3 py-2.5 hover:border-brand-blue hover:bg-surface">
-                  <Icon name={specializationOf(concern.spec).icon} className="h-5 w-5 shrink-0 text-brand-blue" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm leading-snug font-semibold text-brand-navy">{concern.title}</span>
-                    {price !== null && <span className="block text-xs text-slate-600">{mode === "online" ? "Online" : "In-clinic"} from {fee(price)}</span>}
-                  </span>
-                  <Icon name="chevronRight" className="h-4 w-4 shrink-0 text-slate-500 group-hover:text-brand-blue" />
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
+            </>
+          );
+        }}</PublicSpecialties>
+      </Suspense>
 
       <section aria-labelledby="home-specialities" className="border-y border-slate-200 bg-surface py-8 md:py-10">
         <div className={container}>
           <div className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
             <div>
               <h2 id="home-specialities" className={heading}>In-clinic appointments</h2>
-              <p className="mt-1 text-sm text-slate-600">See a specialist at UHC Tower. Visits start at {fee(lowestModeFee("in_clinic"))}.</p>
+              <p className="mt-1 text-sm text-slate-600">See a specialist at UHC Tower.</p>
             </div>
             <Link href="/doctors?mode=in_clinic" className={secondaryLink}>
               All in-clinic doctors <Icon name="arrowRight" className="h-4 w-4" />
             </Link>
           </div>
-
-          <ul className="grid grid-cols-2 gap-2.5 md:grid-cols-3">
-            {SPECIALIZATIONS.map((speciality) => {
-              const price = fromFee(speciality.slug, "in_clinic");
-              if (price === null) return null;
-
-              return (
-                <li key={speciality.slug}>
-                  <Link href={`/doctors?specialization=${speciality.slug}&mode=in_clinic`} className="flex h-full flex-col gap-1.5 rounded-md border border-slate-200 bg-white p-3 hover:border-brand-blue sm:flex-row sm:items-center sm:gap-3">
-                    <Icon name={speciality.icon} className="h-5 w-5 shrink-0 text-brand-blue" />
-                    <span>
-                      <span className="block text-sm font-semibold text-brand-navy">{speciality.name}</span>
-                      <span className="block text-xs text-slate-600">From {fee(price)}</span>
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+          <Suspense>
+            <PublicSpecialties>{(specialties) => (
+              <ul className="grid grid-cols-2 gap-2.5 md:grid-cols-3">
+                {specialties.map(({ name, slug }) => (
+                  <li key={slug}>
+                    <Link href={`/doctors?specialization=${encodeURIComponent(slug)}&mode=in_clinic`} className="flex h-full min-h-11 items-center gap-2 rounded-md border border-slate-200 bg-white p-3 hover:border-brand-blue">
+                      <Icon name={specialtyIcon(slug)} className="h-5 w-5 shrink-0 text-brand-blue" />
+                      <span className="text-sm font-semibold text-brand-navy">{name}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}</PublicSpecialties>
+          </Suspense>
         </div>
       </section>
 
@@ -185,7 +186,7 @@ export default function HomePage() {
             View all doctors <Icon name="arrowRight" className="h-4 w-4" />
           </Link>
         </div>
-        <DoctorPreviewGrid doctors={DOCTORS.slice(0, 4)} />
+        <Suspense fallback={<p role="status">Loading doctors…</p>}><FeaturedDoctors /></Suspense>
       </section>
 
       <div className="border-t border-slate-200 bg-surface">

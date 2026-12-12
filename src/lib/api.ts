@@ -82,7 +82,7 @@ export async function api<T = unknown>(path: string, options: RequestOptions = {
   if (xsrf) headers.set("X-XSRF-TOKEN", xsrf);
 
   const relative = path.startsWith("/") ? path : `/${path}`;
-  const url = typeof window === "undefined" ? (process.env.BACKEND_URL ?? "http://localhost:8000") + relative : relative;
+  const url = typeof window === "undefined" ? (process.env.BACKEND_URL ?? "http://localhost:8000").replace(/\/$/, "") + relative : relative;
   const response = await fetch(url, {
     ...options,
     method,

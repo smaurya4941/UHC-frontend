@@ -5,7 +5,8 @@ import { Icon } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
 import { DoctorCard } from "@/components/premium/DoctorCard";
 import { Container } from "@/components/premium/Section";
-import { DOCTORS, SPECIALIZATIONS, specializationOf, type Mode } from "@/lib/demo/data";
+import { api, API_BASE, type Paginated, type Resource } from "@/lib/api";
+import type { Doctor, Item } from "@/features/doctors/types";
 
 export const metadata: Metadata = {
   title: "Find a doctor",
@@ -13,8 +14,7 @@ export const metadata: Metadata = {
 };
 
 const perPage = 6;
-const languages = [...new Set(DOCTORS.flatMap((doctor) => doctor.languages))].sort();
-const modes: { value: Mode; label: string }[] = [
+const modes = [
   { value: "online", label: "Online" },
   { value: "in_clinic", label: "In-clinic" },
 ];
@@ -27,37 +27,45 @@ async function Directory({ searchParams }: PageProps<"/doctors">) {
   const read = (key: string) => typeof input[key] === "string" ? input[key].trim() : "";
   const selectedMode = modes.find((mode) => mode.value === read("mode"));
   const filters: Filters = {
-    q: read("q"),
-    specialization: read("specialization"),
-    mode: read("mode"),
-    language: read("language"),
-    page: Math.max(1, Math.floor(Number(read("page"))) || 1),
+    q: read("q").slice(0, 120),
+    specialization: read("specialization").slice(0, 140),
+    mode: selectedMode?.value ?? "",
+    language: read("language").slice(0, 140),
+    page: /^[1-9]\d{0,7}$/.test(read("page")) ? Number(read("page")) : 1,
   };
 
-  function href(changes: Partial<Filters>) {
+  function queryFor(changes: Partial<Filters>) {
     const next = { ...filters, page: 1, ...changes };
     const search = new URLSearchParams();
     for (const [key, value] of Object.entries(next)) {
       if (value && !(key === "page" && value === 1)) search.set(key, String(value));
     }
-    return search.size ? `/doctors?${search.toString()}` : "/doctors";
+    return search;
   }
 
-  const term = filters.q.toLowerCase();
-  const results = DOCTORS.filter((doctor) =>
-    (!term || doctor.name.toLowerCase().includes(term) || specializationOf(doctor.specialization).name.toLowerCase().includes(term)) &&
-    (!filters.specialization || doctor.specialization === filters.specialization) &&
-    (!filters.mode || doctor.services.some((service) => service.mode === filters.mode)) &&
-    (!filters.language || doctor.languages.includes(filters.language))
-  );
-  const pages = Math.max(1, Math.ceil(results.length / perPage));
-  const page = Math.min(filters.page, pages);
-  const shown = results.slice((page - 1) * perPage, page * perPage);
+  function href(changes: Partial<Filters>) {
+    const query = queryFor(changes);
+    return query.size ? `/doctors?${query}` : "/doctors";
+  }
+
+  const query = queryFor({ page: filters.page });
+  query.set("per_page", String(perPage));
+  const [results, specializations, languages] = await Promise.all([
+    api<Paginated<Doctor>>(`${API_BASE}/doctors?${query}`, { cache: "no-store" }),
+    api<Resource<Item[]>>(`${API_BASE}/specializations`, { cache: "no-store" }),
+    api<Resource<Item[]>>(`${API_BASE}/languages`, { cache: "no-store" }),
+  ]).catch(() => [null, null, null] as const);
+  const total = results?.meta.total ?? 0;
+  const pages = Math.max(1, Math.ceil(total / perPage));
+  const page = results?.meta.page ?? filters.page;
+  const shown = results?.data ?? [];
+  const firstPage = Math.max(1, Math.min(page - 2, pages - 4));
+  const pageNumbers = Array.from({ length: Math.min(pages, 5) }, (_, i) => firstPage + i);
   const active = [
     { label: filters.q && `“${filters.q}”`, clear: href({ q: "" }) },
-    { label: specializationOf(filters.specialization)?.name ?? filters.specialization, clear: href({ specialization: "" }) },
+    { label: specializations?.data.find((item) => item.slug === filters.specialization)?.name ?? filters.specialization, clear: href({ specialization: "" }) },
     { label: selectedMode?.label ?? filters.mode, clear: href({ mode: "" }) },
-    { label: filters.language, clear: href({ language: "" }) },
+    { label: languages?.data.find((item) => item.slug === filters.language)?.name ?? filters.language, clear: href({ language: "" }) },
   ].filter((filter) => filter.label);
 
   return (
@@ -71,7 +79,7 @@ async function Directory({ searchParams }: PageProps<"/doctors">) {
               <label className="flex min-w-0 flex-1 items-center gap-2.5 px-3 text-brand-navy">
                 <Icon name="search" className="h-5 w-5 shrink-0 text-brand-blue" />
                 <span className="sr-only">Doctor name or specialty</span>
-                <input name="q" type="search" defaultValue={filters.q} placeholder="Name or specialty" className="min-h-12 w-full min-w-0 text-sm placeholder:text-slate-600 focus-visible:outline-offset-[-3px]" />
+                <input name="q" type="search" maxLength={120} defaultValue={filters.q} placeholder="Name or specialty" className="min-h-12 w-full min-w-0 text-sm placeholder:text-slate-600 focus-visible:outline-offset-[-3px]" />
               </label>
               <Button className="shrink-0" type="submit">Search</Button>
             </div>
@@ -84,7 +92,7 @@ async function Directory({ searchParams }: PageProps<"/doctors">) {
               Specialty
               <select name="specialization" defaultValue={filters.specialization} className={filterClass}>
                 <option value="">All specialties</option>
-                {SPECIALIZATIONS.map((specialty) => <option key={specialty.slug} value={specialty.slug}>{specialty.name}</option>)}
+                {(specializations?.data ?? []).map((specialty) => <option key={specialty.slug} value={specialty.slug}>{specialty.name}</option>)}
               </select>
             </label>
             <label className="min-w-0 text-xs font-semibold text-slate-700 md:w-44">
@@ -98,7 +106,7 @@ async function Directory({ searchParams }: PageProps<"/doctors">) {
               Language
               <select name="language" defaultValue={filters.language} className={filterClass}>
                 <option value="">Any language</option>
-                {languages.map((language) => <option key={language}>{language}</option>)}
+                {languages?.data.map((language) => <option key={language.id} value={language.slug}>{language.name}</option>)}
               </select>
             </label>
             <Button type="submit" variant="secondary">Apply filters</Button>
@@ -109,7 +117,7 @@ async function Directory({ searchParams }: PageProps<"/doctors">) {
       <Container className="grid items-start gap-6 py-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-8">
         <section aria-labelledby="results-heading" className="min-w-0">
           <h2 id="results-heading" className="text-2xl font-bold text-brand-navy" aria-live="polite">
-            {results.length} {results.length === 1 ? "doctor" : "doctors"} found
+            {results ? `${total} ${total === 1 ? "doctor" : "doctors"} found` : "Doctor directory"}
           </h2>
 
           {active.length > 0 && (
@@ -125,22 +133,26 @@ async function Directory({ searchParams }: PageProps<"/doctors">) {
             </div>
           )}
 
-          {shown.length ? (
+          {!results ? (
+            <p role="alert" className="mt-4 rounded-lg border border-slate-200 p-6">
+              The directory is temporarily unavailable. <Link href={href({ page: filters.page })} className="font-semibold text-brand-blue underline">Try again</Link>
+            </p>
+          ) : shown.length ? (
             <div className="mt-4 grid gap-3">
               {shown.map((doctor) => <DoctorCard key={doctor.slug} doctor={doctor} mode={selectedMode?.value} />)}
             </div>
           ) : (
             <div className="mt-4 rounded-lg border border-slate-200 p-6">
-              <h3 className="font-bold text-brand-navy">No doctors match these filters</h3>
+              <h3 className="font-bold text-brand-navy">{total ? "No doctors on this page" : "No doctors match these filters"}</h3>
               <p className="mt-1 text-sm text-slate-600">Try another name, specialty, consultation mode or language.</p>
               <Link href="/doctors" className="mt-2 inline-flex min-h-10 items-center text-sm font-semibold text-brand-blue hover:underline">Clear all filters</Link>
             </div>
           )}
 
-          {pages > 1 && (
+          {results && pages > 1 && (
             <nav aria-label="Directory pages" className="mt-6 flex flex-wrap gap-2">
-              {page > 1 && <Link href={href({ page: page - 1 })} className="rounded-md border border-slate-300 px-3 py-2 text-sm text-brand-blue hover:bg-surface">Previous</Link>}
-              {Array.from({ length: pages }, (_, i) => i + 1).map((number) => (
+              {page > 1 && <Link href={href({ page: Math.min(page - 1, pages) })} className="rounded-md border border-slate-300 px-3 py-2 text-sm text-brand-blue hover:bg-surface">Previous</Link>}
+              {pageNumbers.map((number) => (
                 <Link key={number} href={href({ page: number })} aria-label={`Page ${number}`} aria-current={number === page ? "page" : undefined} className={`rounded-md border px-3 py-2 text-sm font-semibold ${number === page ? "border-brand-blue bg-brand-blue text-white" : "border-slate-300 text-brand-blue hover:bg-surface"}`}>
                   {number}
                 </Link>

@@ -167,11 +167,11 @@ export function AppointmentDetail({ reference }: { reference: string }) {
               )}
               {active && !beforeCutoff && status === "confirmed" && <p className="rounded-lg bg-slate-50 p-4 text-sm text-slate-600">Changes within {CUTOFF_HOURS} hours of the appointment must be made by phone: +91 120 400 0000.</p>}
               {!active && (
-                <Link href={`/doctors/${a.doctorObj.slug}#book`} className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand-blue p-4 text-sm font-semibold text-white">
+                <Link href={`/demo/doctors/${a.doctorObj.slug}#book`} className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand-blue p-4 text-sm font-semibold text-white">
                   <Icon name="calendar" className="h-5 w-5" /> {status === "completed" ? "Book a follow-up" : "Book again"}
                 </Link>
               )}
-              <Link href={`/doctors/${a.doctorObj.slug}`} className="flex w-full items-center gap-3 rounded-lg border border-slate-200 p-4 text-sm font-semibold text-ink hover:border-brand-blue/40">
+              <Link href={`/demo/doctors/${a.doctorObj.slug}`} className="flex w-full items-center gap-3 rounded-lg border border-slate-200 p-4 text-sm font-semibold text-ink hover:border-brand-blue/40">
                 <Icon name="user" className="h-5 w-5 text-brand-blue" /> View doctor profile
               </Link>
             </div>

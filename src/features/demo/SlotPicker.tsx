@@ -155,7 +155,7 @@ export function SlotPicker({ slug, initialMode }: { slug: string; initialMode?: 
 
         {time ? (
           <Link
-            href={`/doctors/${slug}/book?mode=${mode}&date=${date}&time=${time}`}
+            href={`/demo/doctors/${slug}/book?mode=${mode}&date=${date}&time=${time}`}
             className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand-blue py-3.5 font-semibold text-white transition hover:brightness-95"
           >
             Continue · {formatDay(date)}, {formatTime(time)}

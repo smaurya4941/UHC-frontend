@@ -13,7 +13,7 @@ const GROUPS: { title: string; text: string; items: { href: string; label: strin
       { href: "/", label: "Home", icon: "home", note: "Hero search, specializations, featured doctors" },
       { href: "/consult", label: "Consult a doctor", icon: "stethoscope", note: "Modes, specialities, fees, FAQ" },
       { href: "/doctors", label: "Find a doctor", icon: "search", note: "Filters, search, pagination" },
-      { href: "/doctors/dr-ananya-rao", label: "Doctor profile", icon: "user", note: "Live slot picker in IST" },
+      { href: "/demo/doctors/dr-ananya-rao", label: "Doctor profile", icon: "user", note: "Simulated slot picker in IST" },
       { href: "/clinics", label: "Find a clinic", icon: "building", note: "Clinic spaces + enquiry form" },
       { href: "/about", label: "About", icon: "info", note: "Mission, floors, values" },
       { href: "/contact", label: "Contact", icon: "phone", note: "Contact cards + message form" },
@@ -25,7 +25,7 @@ const GROUPS: { title: string; text: string; items: { href: string; label: strin
     items: [
       { href: "/login", label: "Log in", icon: "lock", note: "Patient sign-in" },
       { href: "/register", label: "Register", icon: "user", note: "Patient registration" },
-      { href: "/doctors/dr-ananya-rao#book", label: "Book a consultation", icon: "calendar", note: "Mode → date → time → review → requested" },
+      { href: "/demo/doctors/dr-ananya-rao#book", label: "Book a consultation", icon: "calendar", note: "Mode → date → time → review → requested" },
       { href: "/demo/patient", label: "Patient dashboard", icon: "activity", note: "Next appointment, attention items" },
       { href: "/demo/patient/appointments", label: "My appointments", icon: "list", note: "Upcoming / past / cancelled" },
       { href: "/demo/patient/appointments/UHC-24-1042", label: "Appointment detail", icon: "file", note: "Join rules, cancel dialog, timeline" },
@@ -51,7 +51,7 @@ export default function DemoTourPage() {
           <h1 className="text-3xl font-bold text-brand-navy md:text-4xl">
             UHC demo tour
           </h1>
-          <p className="mx-auto mt-3 max-w-2xl text-lg text-slate-600">Every screen in this preview uses fictional data and works without a server. Pick a journey to explore.</p>
+          <p className="mx-auto mt-3 max-w-2xl text-lg text-slate-600">Explore the public website and try the fictional patient and doctor journeys.</p>
         </div>
         <div className="mt-6 grid gap-4 lg:grid-cols-3">
           {GROUPS.map((g) => (

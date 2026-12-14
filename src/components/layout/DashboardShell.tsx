@@ -8,6 +8,7 @@ import { Alert } from "@/components/ui/Alert";
 import { PageLoader } from "@/components/ui/Spinner";
 import { useAuth } from "@/lib/auth";
 import { ButtonLink } from "@/components/ui/Button";
+import { NotificationBell } from "@/features/notifications/NotificationBell";
 import { DASHBOARD_PATH, hasRole } from "@/lib/roles";
 import type { Role } from "@/lib/types";
 
@@ -115,6 +116,7 @@ export function DashboardShell({ roles, title, nav, children }: Props) {
                 Switch to {r}
               </Link>
             ))}
+            {!blockedByMfa && <NotificationBell allHref={`${nav[0].href}/notifications`} />}
             <span className="hidden text-slate-700 sm:inline">{user.name}</span>
             <button type="button" onClick={handleLogout} className="rounded-md px-3 py-2 font-medium text-brand-blue hover:bg-blue-50">
               Log out

@@ -1,7 +1,7 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Image from "next/image";
 import { Icon } from "@/components/ui/Icon";
-import { ClinicList } from "@/features/demo/ClinicList";
+import { PublicDirectory } from "@/features/rentals/PublicDirectory";
 import { RENT_FAQS } from "@/lib/demo/catalog";
 import { BUILDING_FACILITIES } from "@/lib/demo/data";
 
@@ -27,7 +27,7 @@ const otherFacilities = BUILDING_FACILITIES.filter((facility) => !facilityPhotos
 export default function ClinicsPage() {
   return (
     <>
-      <ClinicList>
+      <PublicDirectory>
         <section id="facilities" aria-labelledby="facilities-title" className="scroll-mt-24 border-t border-slate-200 bg-surface py-14 md:py-16">
           <div className={container}>
             <h2 id="facilities-title" className="text-[1.75rem] leading-tight font-bold text-brand-navy md:text-[2.125rem]">Shared by every clinic in the building</h2>
@@ -60,7 +60,7 @@ export default function ClinicsPage() {
             </ul>
           </div>
         </section>
-      </ClinicList>
+      </PublicDirectory>
 
       <section aria-labelledby="clinic-faq-title" className={`${container} grid gap-6 py-14 md:grid-cols-[1fr_2fr] md:gap-12 md:py-16`}>
         <h2 id="clinic-faq-title" className="text-[1.75rem] leading-tight font-bold text-brand-navy md:text-[2.125rem]">Questions about renting</h2>

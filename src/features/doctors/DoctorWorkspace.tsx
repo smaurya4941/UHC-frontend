@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { Field, SelectField, Checkbox } from "@/components/ui/Field";
 import { api, type Paginated, type Resource } from "@/lib/api";
 import { ActionForm, LoadState, useRemote, value, write } from "./forms";
@@ -390,7 +391,18 @@ export function DoctorWorkspace({
       {view === "review-list" && (
         <section>
           <h2 className="text-xl font-bold">Future appointments for review</h2>
-          <p>No appointments require follow-up.</p>
+          {d.review_list?.length ? (
+            <ul className="divide-y divide-slate-100">
+              {d.review_list.map((r) => (
+                <li key={r.reference} className="py-2">
+                  <Link href={`/doctor/appointments/${r.reference}`} className="font-semibold text-brand-blue hover:underline">{r.reference}</Link>{" "}
+                  · {new Date(r.starts_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })} · {r.mode === "online" ? "Online" : "In-clinic"} · {r.status.replace("_", " ")}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>No appointments require follow-up.</p>
+          )}
         </section>
       )}
     </div>

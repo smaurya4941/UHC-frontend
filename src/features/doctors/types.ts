@@ -36,6 +36,7 @@ export type RecordDetail = Doctor & {
   photo_pending: boolean;
   review_reason: string;
   room_id: string;
+  review_list?: { reference: string; starts_at: string; mode: string; status: string }[];
   language_ids: string[];
   specialization_ids: string[];
   documents: { id: string; kind: string; scan_status: string }[];

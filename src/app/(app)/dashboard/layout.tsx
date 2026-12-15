@@ -10,6 +10,8 @@ export default function PatientLayout({ children }: LayoutProps<"/dashboard">) {
       nav={[
         { href: "/dashboard", label: "Overview" },
         { href: "/dashboard/appointments", label: "Appointments" },
+        { href: "/dashboard/prescriptions", label: "Prescriptions" },
+        { href: "/dashboard/notifications", label: "Notifications" },
         { href: "/dashboard/account", label: "My account" },
       ]}
     >

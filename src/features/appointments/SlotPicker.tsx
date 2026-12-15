@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { useQuery, useClock } from "./api";
 import { dayOf, fee, hourOf, modeLabel, time, ymd } from "./format";
@@ -48,15 +48,42 @@ const PARTS: { label: string; icon: IconName; test: (hour: number) => boolean }[
  * Free counts come from /availability, times from /slots. Times are always IST. A slot is advisory:
  * it is not held until the booking is sent, and the API re-checks it under a lock.
  */
-export function DateTimePicker({ slug, mode, selected, onSelect, refreshKey = 0 }: { slug: string; mode: Mode; selected: string | null; onSelect: (slot: Slot | null) => void; refreshKey?: number }) {
+export function DateTimePicker({
+  slug,
+  mode,
+  selected,
+  onSelect,
+  refreshKey = 0,
+  initialDate,
+  preselect,
+}: {
+  slug: string;
+  mode: Mode;
+  selected: string | null;
+  onSelect: (slot: Slot | null) => void;
+  refreshKey?: number;
+  /** YYYY-MM-DD to open on (e.g. after "Change time" or "Choose another time"); ignored when that day has no free time. */
+  initialDate?: string;
+  /** ISO start to select once the times load, if it is still free (restores the patient's choice). */
+  preselect?: string;
+}) {
   const clock = useClock(60_000);
-  const [picked, setPicked] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string | null>(initialDate ?? null);
   const strip = useRef<HTMLDivElement>(null);
   const summary = useQuery<{ data: DayCount[] }>(`/doctors/${encodeURIComponent(slug)}/availability?mode=${mode}&r=${refreshKey}`);
   const days = summary.data?.data;
   const firstFree = days?.find((d) => d.free > 0)?.date;
   const date = picked && days?.some((d) => d.date === picked && d.free > 0) ? picked : (firstFree ?? null);
   const slots = useQuery<{ data: Slot[] }>(date ? `/doctors/${encodeURIComponent(slug)}/slots?date=${date}&mode=${mode}&r=${refreshKey}` : null);
+  const restored = useRef(false);
+  useEffect(() => {
+    if (restored.current || !preselect || !slots.data) return;
+    restored.current = true;
+    const at = new Date(preselect).getTime();
+    const match = slots.data.data.find((s) => new Date(s.start).getTime() === at);
+    if (match) onSelect(match);
+  }, [slots.data, preselect, onSelect]);
+  const minutes = slots.data?.data[0]?.duration_minutes;
 
   if (summary.error) return <ErrorBlock message="Available dates could not be loaded." onRetry={summary.reload} />;
   if (!days) return <div role="status" aria-label="Loading dates" className="h-56 animate-pulse rounded-lg bg-slate-100" />;
@@ -102,7 +129,7 @@ export function DateTimePicker({ slug, mode, selected, onSelect, refreshKey = 0 
               >
                 <span className={`text-xs font-semibold ${on ? "text-blue-100" : "text-slate-600"}`}>{d.date === today ? "Today" : dayOf(d.date, { weekday: "short" })}</span>
                 <span className="font-display text-xl font-bold">{dayOf(d.date, { day: "numeric" })}</span>
-                <span className={`text-[11px] font-semibold ${on ? "text-white" : d.free ? "text-emerald-700" : "text-slate-500"}`}>{d.free ? `${d.free} free` : "Full"}</span>
+                <span className={`text-[11px] font-semibold ${on ? "text-white" : d.free ? "text-emerald-700" : "text-slate-500"}`}>{d.free ? `${d.free} free` : "No slots"}</span>
               </button>
             );
           })}
@@ -110,7 +137,10 @@ export function DateTimePicker({ slug, mode, selected, onSelect, refreshKey = 0 
       </div>
 
       <div>
-        <p className="text-sm font-semibold text-brand-navy">Pick a time {date && <span className="font-normal text-slate-500">· {dayOf(date, { weekday: "long", day: "numeric", month: "long" })}</span>}</p>
+        <p className="text-sm font-semibold text-brand-navy">
+          Pick a time <span className="font-normal text-slate-500">(IST{minutes ? ` · ${minutes} min` : ""})</span>
+          {date && <span className="font-normal text-slate-500"> · {dayOf(date, { weekday: "long", day: "numeric", month: "long" })}</span>}
+        </p>
         {slots.error ? (
           <div className="mt-2">
             <ErrorBlock message="Times could not be loaded." onRetry={slots.reload} />

@@ -1,11 +1,5 @@
-import { DoctorToday } from "@/features/appointments/DoctorPages";
-import { DoctorWorkspace } from "@/features/doctors/DoctorWorkspace";
+import { DoctorHome } from "@/features/appointments/DoctorHome";
 
 export default function Page() {
-  return (
-    <div className="space-y-8">
-      <DoctorToday />
-      <DoctorWorkspace />
-    </div>
-  );
+  return <DoctorHome />;
 }

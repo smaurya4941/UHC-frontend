@@ -32,7 +32,7 @@ export function errorText(error: unknown, fallback = "Something went wrong. Plea
   return fallback;
 }
 
-type Query<T> = { data?: T; error?: unknown; loading: boolean; reload: () => void };
+type Query<T> = { data?: T; error?: unknown; loading: boolean; reload: () => void; /** When the shown data arrived (ms), for "Updated …" text. */ updatedAt?: number };
 
 /**
  * GET a path, with loading/error state, manual reload and optional polling.
@@ -40,7 +40,7 @@ type Query<T> = { data?: T; error?: unknown; loading: boolean; reload: () => voi
  */
 export function useQuery<T>(path: string | null, options: { pollMs?: number } = {}): Query<T> {
   const [revision, setRevision] = useState(0);
-  const [result, setResult] = useState<{ key: string; data?: T; error?: unknown }>();
+  const [result, setResult] = useState<{ key: string; data?: T; error?: unknown; at?: number }>();
   const key = path === null ? null : `${path}#${revision}`;
   const { pollMs } = options;
 
@@ -48,7 +48,7 @@ export function useQuery<T>(path: string | null, options: { pollMs?: number } = 
     if (path === null || key === null) return;
     const controller = new AbortController();
     get<T>(path, controller.signal)
-      .then((data) => setResult({ key, data }))
+      .then((data) => setResult({ key, data, at: Date.now() }))
       .catch((error) => {
         if (!controller.signal.aborted) setResult({ key, error });
       });
@@ -71,6 +71,7 @@ export function useQuery<T>(path: string | null, options: { pollMs?: number } = 
     error: samePath ? result.error : undefined,
     loading: path !== null && !(result && result.key === key) && !(samePath && (result.data !== undefined || result.error !== undefined)),
     reload,
+    updatedAt: samePath ? result.at : undefined,
   };
 }
 

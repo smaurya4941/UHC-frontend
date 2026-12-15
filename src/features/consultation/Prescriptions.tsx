@@ -12,8 +12,8 @@ import type { PrescriptionVersion } from "./types";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const TYPES = ["application/pdf", "image/jpeg", "image/png"];
-const kind = (mime: string) => (mime === "application/pdf" ? "PDF" : mime === "image/png" ? "PNG image" : "JPEG image");
-const size = (bytes: number) => (bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
+export const kind = (mime: string) => (mime === "application/pdf" ? "PDF" : mime === "image/png" ? "PNG image" : "JPEG image");
+export const size = (bytes: number) => (bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
 
 /** Prescription versions: the patient and the assigned doctor only. The doctor can upload; everyone downloads as a file. */
 export function PrescriptionsPanel({ appointment: a, onChanged }: { appointment: Appointment; onChanged: () => void }) {

@@ -12,8 +12,8 @@ import { Spinner } from "@/components/ui/Spinner";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { can } from "@/lib/roles";
-import { errorText, newKey, post, useQuery } from "./api";
-import { dateLong, fee, MODE_PHOTO, modeLabel, range, time } from "./format";
+import { errorText, newKey, post, useClock, useQuery } from "./api";
+import { dateLong, dateShort, fee, MODE_PHOTO, modeLabel, range, time, ymd } from "./format";
 import type { Appointment, BookableDoctor, BookingPolicy, Mode } from "./types";
 import { CopyReference, ErrorBlock, Pill } from "./ui";
 
@@ -58,6 +58,7 @@ export function BookingScreen({ slug }: { slug: string }) {
   const pathname = usePathname();
   const router = useRouter();
   const { user, status } = useAuth();
+  const clock = useClock(30_000);
   const doctorQuery = useQuery<{ data: BookableDoctor }>(`/doctors/${encodeURIComponent(slug)}`);
   const siteQuery = useQuery<{ data: { booking: BookingPolicy; contact_phone: string } }>("/site-info");
 
@@ -146,6 +147,21 @@ export function BookingScreen({ slug }: { slug: string }) {
     );
   }
 
+  // Back to the profile with the same mode and day; "Change time" also restores the chosen time if it is still free.
+  const pickAgain = (keepTime: boolean) =>
+    `/doctors/${encodeURIComponent(slug)}?mode=${service.mode}&date=${ymd(start)}${keepTime ? `&start=${encodeURIComponent(start)}` : ""}#availability`;
+
+  // An old link or a long pause: the chosen time has already started (the API would refuse it anyway).
+  if (!result && clock !== null && startDate.getTime() <= clock) {
+    return (
+      <Container className="py-10">
+        <Notice title="That time has passed" action={<Link href={pickAgain(false)} className="font-semibold text-brand-blue hover:underline">Choose another time</Link>}>
+          <p>The time you picked with {doctor.name} has already started. Please choose a new one.</p>
+        </Notice>
+      </Container>
+    );
+  }
+
   const shownFee = quote?.fee_minor ?? service.fee_minor;
   const shownMinutes = quote?.duration_minutes ?? service.duration_minutes;
   const endIso = new Date(startDate.getTime() + shownMinutes * 60_000).toISOString();
@@ -178,7 +194,11 @@ export function BookingScreen({ slug }: { slug: string }) {
                 <p className="mt-4 flex gap-2 text-sm text-slate-700">
                   <Icon name="info" className="mt-0.5 h-4 w-4 shrink-0 text-brand-blue" />
                   <span>
-                    We&apos;ll confirm by <strong>{time(result.expires_at)} IST{new Date(result.expires_at).toDateString() === new Date().toDateString() ? " today" : ""}</strong>. If it is not confirmed by then, the request expires and the time is released.
+                    We&apos;ll confirm by{" "}
+                    <strong>
+                      {time(result.expires_at)} IST {clock === null || ymd(result.expires_at) === ymd(clock) ? "today" : `on ${dateShort(result.expires_at)}`}
+                    </strong>
+                    . If it is not confirmed by then, the request expires and the time is released.
                   </span>
                 </p>
               )}
@@ -257,6 +277,7 @@ export function BookingScreen({ slug }: { slug: string }) {
         <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
           <form onSubmit={submit} noValidate className="space-y-6 rounded-lg bg-white p-6 ring-1 ring-slate-200/70 md:p-8">
             <div>
+              <p className="text-sm font-semibold text-brand-blue">Step 3 of 4</p>
               <h1 className="text-3xl font-bold text-brand-navy">Review your request</h1>
               <p className="mt-1 text-slate-700">Check the details, then send your request to the clinic.</p>
             </div>
@@ -265,7 +286,7 @@ export function BookingScreen({ slug }: { slug: string }) {
               <div role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
                 <p className="font-semibold">{problem.text}</p>
                 {problem.kind === "slot" && (
-                  <Link href={`${profileHref.replace("#availability", "")}?mode=${service.mode}#availability`} className="mt-2 inline-block font-semibold text-brand-blue underline">
+                  <Link href={pickAgain(false)} className="mt-2 inline-block font-semibold text-brand-blue underline">
                     Choose another time
                   </Link>
                 )}
@@ -326,7 +347,7 @@ export function BookingScreen({ slug }: { slug: string }) {
             </p>
 
             <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:justify-between">
-              <Link href={`/doctors/${encodeURIComponent(slug)}?mode=${service.mode}#availability`} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-5 font-semibold text-slate-700 hover:bg-slate-50">
+              <Link href={pickAgain(true)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-5 font-semibold text-slate-700 hover:bg-slate-50">
                 <Icon name="arrowLeft" className="h-4 w-4" /> Change time
               </Link>
               <button type="submit" disabled={sending} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-brand-blue px-8 font-semibold text-white hover:bg-brand-blue-dark disabled:opacity-70">

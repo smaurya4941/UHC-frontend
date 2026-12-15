@@ -5,7 +5,7 @@ import { RescheduleActions, AppointmentActions } from "./actions";
 import { useClock } from "./api";
 import { dateShort, dayLabel, range, until, type Audience } from "./format";
 import type { Appointment, RescheduleRequest } from "./types";
-import { DoctorPhoto, MissingLinkPill, ModePill, PaymentPill, PersonAvatar, StatusPill } from "./ui";
+import { AttendancePill, DoctorPhoto, MissingLinkPill, ModePill, PaymentPill, PersonAvatar, StatusPill } from "./ui";
 
 type Props = {
   rows: Appointment[];
@@ -74,6 +74,7 @@ export function AppointmentRows({ rows, audience, base, onChanged, quick }: Prop
                     <StatusPill status={a.status} />
                     <PaymentPill appointment={a} />
                     {audience !== "patient" && <MissingLinkPill appointment={a} />}
+                    {audience !== "patient" && <AttendancePill appointment={a} />}
                     {chip(a)}
                     {a.status === "pending_confirmation" && a.expires_at && now !== null && <span className="text-xs text-amber-800">Expires in {until(a.expires_at, now)}</span>}
                   </span>
@@ -108,6 +109,7 @@ export function AppointmentRows({ rows, audience, base, onChanged, quick }: Prop
             <div className="mt-2 flex flex-wrap gap-2">
               <PaymentPill appointment={a} />
               {audience !== "patient" && <MissingLinkPill appointment={a} />}
+              {audience !== "patient" && <AttendancePill appointment={a} />}
               {chip(a)}
             </div>
             {a.status === "pending_confirmation" && a.expires_at && now !== null && <p className="mt-2 text-xs text-amber-800">Expires in {until(a.expires_at, now)}</p>}

@@ -1,16 +1,17 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { Field } from "@/components/ui/Field";
 import { Spinner } from "@/components/ui/Spinner";
 import { useClock, useQuery } from "@/features/appointments/api";
-import { time, until } from "@/features/appointments/format";
+import { range, time, until } from "@/features/appointments/format";
 import type { Appointment } from "@/features/appointments/types";
 import { ErrorBlock, SectionCard } from "@/features/appointments/ui";
 import { consultationError, fieldMessage, put } from "./api";
 import { post } from "@/features/appointments/api";
-import type { MeetingLinkView } from "./types";
+import type { LinkState, MeetingLinkView } from "./types";
 
 const PROVIDER: Record<string, string> = { google_meet: "Google Meet", zoom: "Zoom", teams: "Microsoft Teams", other: "Video call" };
 
@@ -19,16 +20,22 @@ function useLink(a: Appointment, enabled: boolean) {
   return useQuery<{ data: MeetingLinkView }>(enabled ? `/appointments/${encodeURIComponent(a.reference)}/meeting-link` : null, { pollMs: 60_000 });
 }
 
-/** Patient: when the doctor's link opens, with the consent and emergency notice shown before joining. */
+/** Patient's join state for one appointment (null while not applicable). Shared by the detail card, the overview card and the join page. */
+export function useJoinState(a: Appointment | undefined) {
+  const live = !!a && a.mode === "online" && (a.status === "confirmed" || a.status === "in_progress");
+  const q = useQuery<{ data: MeetingLinkView }>(live ? `/appointments/${encodeURIComponent(a.reference)}/meeting-link` : null, { pollMs: 60_000 });
+  return { live, query: q, view: q.data?.data, state: (q.data?.data.state ?? "not_set") as LinkState };
+}
+
+/**
+ * Patient: when the doctor's link opens. Inside the window the card only links to the join page (UI-PAT-005),
+ * so the meeting URL is never part of this screen.
+ */
 export function JoinCard({ appointment: a }: { appointment: Appointment }) {
-  const live = a.mode === "online" && (a.status === "confirmed" || a.status === "in_progress");
-  const q = useLink(a, live);
+  const { live, query: q, view, state } = useJoinState(a);
   const clock = useClock(30_000);
-  const [agreed, setAgreed] = useState(false);
   if (!live) return null;
 
-  const view = q.data?.data;
-  const state = view?.state ?? "not_set";
   return (
     <SectionCard title="Join your video consultation">
       {q.error ? (
@@ -44,38 +51,101 @@ export function JoinCard({ appointment: a }: { appointment: Appointment }) {
               {clock !== null ? ` (in ${until(view.opens_at, clock)})` : ""}. This page updates by itself.
             </p>
           )}
-          {state === "closed" && <p>The joining time for this consultation has ended. If you could not join, please contact the clinic.</p>}
+          {state === "closed" && <p>Online access has closed. If you could not join, please contact the clinic.</p>}
           {view.reconfirm_needed && state !== "closed" && (
             <p className="rounded-lg bg-amber-50 p-3 font-medium text-amber-950">The appointment time changed. The doctor is asked to confirm the link again, so check this page shortly before you join.</p>
           )}
-          {state === "open" && view.url && (
-            <>
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
-                <p className="font-semibold text-brand-navy">Before you join</p>
-                <ul className="mt-2 list-disc space-y-1 pl-5">
-                  <li>This is a video consultation and is not for emergencies. In an emergency, call 112 or go to the nearest hospital.</li>
-                  <li>Join from a quiet, private place with a working camera and microphone.</li>
-                  <li>Do not share this link with anyone else.</li>
-                </ul>
-                <label className="mt-3 flex items-start gap-3">
-                  <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 h-5 w-5 accent-[#075da5]" />
-                  <span>I understand this and agree to take part in this consultation by video.</span>
-                </label>
-              </div>
-              {agreed ? (
-                <a href={view.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand-blue px-4 font-semibold text-white hover:bg-brand-blue-dark">
-                  <Icon name="video" className="h-4 w-4" /> Join with {PROVIDER[view.provider ?? "other"] ?? "video call"}
-                </a>
-              ) : (
-                <button type="button" disabled className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-slate-200 px-4 font-semibold text-slate-600">
-                  <Icon name="video" className="h-4 w-4" /> Tick the box to join
-                </button>
-              )}
-            </>
+          {state === "open" && view.set && (
+            <Link href={`/dashboard/appointments/${a.reference}/join`} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand-blue px-4 font-semibold text-white hover:bg-brand-blue-dark">
+              <Icon name="video" className="h-4 w-4" /> Join consultation
+            </Link>
           )}
         </div>
       )}
     </SectionCard>
+  );
+}
+
+/**
+ * UI-PAT-005 join interstitial: consent, the emergency notice and tips, then "Open consultation" in a new tab.
+ * The URL is used only as the button's href; it is never printed. Outside the window the page says access is not open.
+ */
+export function JoinPage({ reference }: { reference: string }) {
+  const appointment = useQuery<{ data: Appointment }>(`/appointments/${encodeURIComponent(reference)}`);
+  const a = appointment.data?.data;
+  const { live, query: q, view, state } = useJoinState(a);
+  const [agreed, setAgreed] = useState(false);
+  const back = `/dashboard/appointments/${encodeURIComponent(reference)}`;
+
+  const error = appointment.error ?? q.error;
+  const waiting = !error && (!a || (live && !view));
+  const open = live && state === "open" && !!view?.url;
+
+  return (
+    <div className="mx-auto max-w-2xl space-y-6">
+      <Link href={back} className="inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-slate-600 hover:text-brand-blue">
+        <Icon name="arrowLeft" className="h-4 w-4" /> Back to appointment
+      </Link>
+      {error ? (
+        <ErrorBlock message={consultationError(error)} onRetry={() => (appointment.error ? appointment.reload() : q.reload())} />
+      ) : waiting ? (
+        <p className="text-slate-600">Checking your consultation…</p>
+      ) : !open ? (
+        <SectionCard title="Online access is not open">
+          <p className="text-slate-700">
+            {state === "not_open" && view?.opens_at
+              ? `You can join from ${time(view.opens_at)} IST.`
+              : state === "not_set" && live
+                ? "The doctor has not added the video link yet. You will get a notification when it is ready."
+                : "Online access for this appointment has closed or is not available."}
+          </p>
+          <Link href={back} className="mt-4 inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-4 font-semibold text-brand-navy hover:border-brand-blue">
+            Back to appointment
+          </Link>
+        </SectionCard>
+      ) : (
+        <section className="rounded-lg bg-white p-6 ring-1 ring-slate-200/70 md:p-8">
+          <p className="text-sm font-semibold text-brand-blue">{a ? `${a.doctor.name} · ${range(a.starts_at, a.ends_at)}` : ""}</p>
+          <h1 className="mt-1 text-2xl font-bold text-brand-navy md:text-3xl">Before you join</h1>
+          <p role="note" className="mt-4 flex gap-3 rounded-lg border border-red-200 bg-red-50 p-4 font-semibold text-red-900">
+            <Icon name="alert" className="mt-0.5 h-5 w-5 shrink-0" /> This is not for emergencies. In an emergency, call 112 or go to the nearest hospital.
+          </p>
+          <div className="mt-5 space-y-2 text-sm text-slate-700">
+            <p className="font-semibold text-brand-navy">Consent to a video consultation</p>
+            <p>
+              You are about to leave UHC and open the video call your doctor set up with {PROVIDER[view?.provider ?? "other"] ?? "a video provider"}. The doctor will
+              assess you by video, which has limits compared with an in-person visit. The doctor may ask you to visit the clinic if needed.
+            </p>
+          </div>
+          <ul className="mt-5 grid gap-3 text-sm text-slate-700 sm:grid-cols-3">
+            {[
+              ["Quiet, private place", "Sit somewhere you can talk freely."],
+              ["Camera and microphone", "Allow access when your browser asks."],
+              ["Keep the link private", "Do not share it with anyone."],
+            ].map(([title, text]) => (
+              <li key={title} className="rounded-lg bg-surface p-3">
+                <strong className="block text-brand-navy">{title}</strong>
+                {text}
+              </li>
+            ))}
+          </ul>
+          <label className="mt-6 flex items-start gap-3 text-sm text-slate-800">
+            <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 h-5 w-5 accent-[#075da5]" />
+            <span>I understand this and agree to take part in this consultation by video.</span>
+          </label>
+          {agreed ? (
+            <a href={view?.url ?? undefined} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand-blue px-4 font-semibold text-white hover:bg-brand-blue-dark">
+              <Icon name="video" className="h-4 w-4" /> Open consultation
+            </a>
+          ) : (
+            <button type="button" disabled className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-slate-200 px-4 font-semibold text-slate-600">
+              <Icon name="video" className="h-4 w-4" /> Tick the box to continue
+            </button>
+          )}
+          <p className="mt-3 text-center text-xs text-slate-500">The call opens in a new tab. Keep this tab open to come back to UHC.</p>
+        </section>
+      )}
+    </div>
   );
 }
 

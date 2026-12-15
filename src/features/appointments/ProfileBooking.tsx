@@ -13,10 +13,13 @@ type Props = {
   services: { mode: Mode; fee_minor: number; duration_minutes: number }[];
   location: string | null;
   initialMode?: string;
+  /** From `?date=` and `?start=` when the patient comes back from the review screen. */
+  initialDate?: string;
+  initialStart?: string;
 };
 
 /** The booking card on a doctor's public profile: mode → date → time → Continue (Phase 3 UI-PUB-004). */
-export function ProfileBooking({ slug, doctorName, services, location, initialMode }: Props) {
+export function ProfileBooking({ slug, doctorName, services, location, initialMode, initialDate, initialStart }: Props) {
   const [mode, setMode] = useState<Mode>(services.find((s) => s.mode === initialMode)?.mode ?? services[0].mode);
   const [slot, setSlot] = useState<Slot | null>(null);
   const service = services.find((s) => s.mode === mode) ?? services[0];
@@ -30,6 +33,7 @@ export function ProfileBooking({ slug, doctorName, services, location, initialMo
         <p className="mt-1 text-sm text-blue-100">
           {fee(service.fee_minor)} · {service.duration_minutes} min · {modeLabel(mode)}
         </p>
+        <p className="mt-3 text-xs font-semibold tracking-wide text-blue-100 uppercase">Steps 1–2 of 4 · Mode, date and time</p>
       </div>
       <div className="space-y-6 p-5 sm:p-6">
         <ModeChoice
@@ -41,7 +45,15 @@ export function ProfileBooking({ slug, doctorName, services, location, initialMo
             setSlot(null);
           }}
         />
-        <DateTimePicker key={mode} slug={slug} mode={mode} selected={slot?.start ?? null} onSelect={setSlot} />
+        <DateTimePicker
+          key={mode}
+          slug={slug}
+          mode={mode}
+          selected={slot?.start ?? null}
+          onSelect={setSlot}
+          initialDate={initialDate && /^\d{4}-\d{2}-\d{2}$/.test(initialDate) ? initialDate : undefined}
+          preselect={mode === initialMode ? initialStart : undefined}
+        />
 
         {slot ? (
           <div className="space-y-3 rounded-lg bg-surface p-4">

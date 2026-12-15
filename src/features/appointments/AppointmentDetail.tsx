@@ -8,9 +8,9 @@ import { ApiError } from "@/lib/api";
 import { AppointmentActions, RescheduleActions, RescheduleSummary } from "./actions";
 import { errorText, useClock, useQuery, useSiteInfo } from "./api";
 import { ConsultationPanels } from "@/features/consultation/ConsultationPanels";
-import { dateLong, fee, isActive, modeLabel, PAYMENT, range, time, until, type Audience } from "./format";
+import { dateLong, dateShort, fee, isActive, modeLabel, PAYMENT, range, time, until, type Audience } from "./format";
 import type { Appointment, HistoryEvent, RescheduleRequest } from "./types";
-import { CopyReference, DoctorPhoto, ErrorBlock, LoadingBlock, MissingLinkPill, ModePill, PaymentPill, PersonAvatar, SectionCard, StatusPill, Timeline } from "./ui";
+import { AttendancePill, CopyReference, DoctorPhoto, ErrorBlock, LoadingBlock, MissingLinkPill, ModePill, PaymentPill, PersonAvatar, SectionCard, StatusPill, Timeline } from "./ui";
 
 const WHERE_PHOTO = {
   online: { src: "/consult/hero-laptop-call.webp", alt: "A person on a video consultation at a laptop" },
@@ -78,6 +78,7 @@ export function AppointmentDetail({ reference, audience, base }: Props) {
                 <ModePill mode={a.mode} />
                 <PaymentPill appointment={a} />
                 {audience !== "patient" && <MissingLinkPill appointment={a} />}
+                {audience !== "patient" && <AttendancePill appointment={a} />}
                 {a.pending_reschedule && <span className="inline-flex rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-900 ring-1 ring-amber-200 ring-inset">Change requested</span>}
               </div>
             </div>
@@ -187,11 +188,46 @@ export function AppointmentDetail({ reference, audience, base }: Props) {
             )}
           </SectionCard>
 
+          {audience === "doctor" && <EarlierVisits patientId={a.patient.id} reference={a.reference} />}
+
           <SectionCard title="Activity">
             {history.error ? <ErrorBlock message="Activity could not be loaded." onRetry={history.reload} /> : !history.data ? <p className="text-sm text-slate-600">Loading…</p> : <Timeline events={history.data.data} viewer={audience} doctorName={a.doctor.name} />}
           </SectionCard>
         </div>
       </div>
     </div>
+  );
+}
+
+/**
+ * UI-DOC-004 history: this patient's earlier visits with THIS doctor only. The API scopes `as=doctor`
+ * lists to the signed-in doctor, so other doctors' visits can never appear here.
+ */
+function EarlierVisits({ patientId, reference }: { patientId: string; reference: string }) {
+  const query = useQuery<{ data: Appointment[]; meta: { total: number } }>(`/appointments?as=doctor&patient_id=${encodeURIComponent(patientId)}&scope=past&per_page=10`);
+  const rows = (query.data?.data ?? []).filter((v) => v.reference !== reference);
+  return (
+    <SectionCard title="Earlier visits with you">
+      {query.error ? (
+        <ErrorBlock message="Earlier visits could not be loaded." onRetry={query.reload} />
+      ) : !query.data ? (
+        <p className="text-sm text-slate-600">Loading…</p>
+      ) : rows.length === 0 ? (
+        <p className="text-sm text-slate-700">This is the first visit with you.</p>
+      ) : (
+        <ul className="divide-y divide-slate-100">
+          {rows.map((v) => (
+            <li key={v.reference}>
+              <Link href={`/doctor/appointments/${v.reference}`} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm hover:text-brand-blue">
+                <span>
+                  <strong className="text-brand-navy">{dateShort(v.starts_at)}</strong> <span className="text-slate-600">{time(v.starts_at)} · {modeLabel(v.mode)}</span>
+                </span>
+                <StatusPill status={v.status} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </SectionCard>
   );
 }

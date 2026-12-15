@@ -6,15 +6,25 @@ import { Field, SelectField, Checkbox } from "@/components/ui/Field";
 import { api, type Paginated, type Resource } from "@/lib/api";
 import { ActionForm, LoadState, useRemote, value, write } from "./forms";
 import { type RecordDetail, type Item, modeLabel } from "./types";
+import { fee } from "@/features/appointments/format";
 import { ScheduleEditor } from "./ScheduleEditor";
+import { DoctorAvatar } from "@/components/premium/Avatar";
+import { Tabs } from "@/features/appointments/ui";
+
+export type ProfileTab = "public" | "consultation" | "preview";
+
 export function DoctorWorkspace({
   slug,
   view = "overview",
+  tab: initialTab = "public",
 }: {
   slug?: string;
   view?: string;
+  /** UI-DOC-007 tab shown first on the doctor's own profile page. */
+  tab?: ProfileTab;
 }) {
   const [rev, setRev] = useState(0);
+  const [tab, setTab] = useState<ProfileTab>(initialTab);
   const [preview, setPreview] = useState("");
   const path = slug
     ? "admin/doctors/" + encodeURIComponent(slug)
@@ -56,6 +66,19 @@ export function DoctorWorkspace({
       {d.review_reason && (
         <p role="status">Review feedback: {d.review_reason}</p>
       )}
+      {profile && !slug && (
+        <Tabs
+          label="Profile sections"
+          value={tab}
+          onChange={setTab}
+          tabs={[
+            { key: "public", label: "Public profile" },
+            { key: "consultation", label: "Consultation" },
+            { key: "preview", label: "Preview" },
+          ]}
+        />
+      )}
+      {profile && !slug && tab === "preview" && <ProfilePreview d={d} />}
       {overview && (
         <section className="rounded-xl bg-surface p-5">
           <h2 className="text-xl font-bold">Publication checklist</h2>
@@ -75,7 +98,7 @@ export function DoctorWorkspace({
           </ul>
         </section>
       )}
-      {(profile || credentials) && !slug && (
+      {((profile && tab === "public") || credentials) && !slug && (
         <ActionForm
           title={profile ? "Professional profile" : "Professional credentials"}
           submit="Save changes"
@@ -165,7 +188,7 @@ export function DoctorWorkspace({
           )}
         </ActionForm>
       )}
-      {profile && (
+      {profile && tab === "consultation" && (
         <ActionForm
           title="Consultation modes and fees"
           submit="Save consultation services"
@@ -207,10 +230,11 @@ export function DoctorWorkspace({
               </fieldset>
             );
           })}
-          <p>Approved location: {d.location ?? "Awaiting UHC assignment"}</p>
+          <p>Approved location: {d.location ?? "Awaiting UHC assignment"} (set by UHC)</p>
+          <p className="text-sm text-slate-600">New fees apply to new bookings only. Existing appointments keep the fee they were booked at.</p>
         </ActionForm>
       )}
-      {(profile || credentials) && (
+      {((profile && tab === "public") || credentials) && (
         <ActionForm
           title={profile ? "Profile photo" : "Private evidence"}
           submit="Upload"
@@ -406,5 +430,52 @@ export function DoctorWorkspace({
         </section>
       )}
     </div>
+  );
+}
+
+/** UI-DOC-007 Preview: the saved profile as patients see it on the doctor card. Unsaved form edits are not shown. */
+function ProfilePreview({ d }: { d: RecordDetail }) {
+  return (
+    <section aria-label="Public profile preview" className="space-y-3">
+      <p className="text-sm text-slate-600">
+        This is how patients see your saved profile{d.published ? "." : " once UHC publishes it."}
+      </p>
+      <article className="rounded-lg bg-white p-5 ring-1 ring-slate-200/70 md:p-6">
+        <div className="flex items-center gap-4">
+          <DoctorAvatar name={d.name} photo={d.photo_url} size="xl" />
+          <div className="min-w-0">
+            <h2 className="text-xl font-bold text-brand-navy">{d.name}</h2>
+            {d.qualifications && <p className="text-sm text-slate-600">{d.qualifications}</p>}
+            <p className="mt-1 text-sm font-semibold text-brand-blue">{d.specializations.join(" · ") || "Specialization to be assigned"}</p>
+          </div>
+        </div>
+        <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
+          <div className="rounded-lg bg-slate-50 p-3">
+            <dt className="text-xs font-semibold text-slate-600">Experience</dt>
+            <dd className="font-semibold text-brand-navy">{d.experience_years ? `${d.experience_years} years` : "Not added"}</dd>
+          </div>
+          <div className="rounded-lg bg-slate-50 p-3">
+            <dt className="text-xs font-semibold text-slate-600">Languages</dt>
+            <dd className="font-semibold text-brand-navy">{d.languages.join(", ") || "Not added"}</dd>
+          </div>
+          <div className="rounded-lg bg-slate-50 p-3">
+            <dt className="text-xs font-semibold text-slate-600">Clinic</dt>
+            <dd className="font-semibold text-brand-navy">{d.location ?? "Online only"}</dd>
+          </div>
+        </dl>
+        <p className="mt-4 text-sm whitespace-pre-wrap text-slate-700">{d.biography || "Your biography appears here."}</p>
+        <ul className="mt-4 flex flex-wrap gap-2">
+          {d.services.length === 0 ? (
+            <li className="text-sm text-slate-600">No consultation modes enabled yet.</li>
+          ) : (
+            d.services.map((s) => (
+              <li key={s.mode} className="rounded-full bg-sky-50 px-3 py-1 text-sm font-semibold text-brand-navy ring-1 ring-sky-200">
+                {modeLabel(s.mode)} · {fee(s.fee_minor)} · {s.duration_minutes} min
+              </li>
+            ))
+          )}
+        </ul>
+      </article>
+    </section>
   );
 }

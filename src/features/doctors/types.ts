@@ -46,12 +46,15 @@ export type RecordDetail = Doctor & {
   exceptions: { date: string; reason: string; intervals: Interval[] }[];
   history?: { action: string; reason: string; created_at: string }[];
 };
+/** "₹500" for whole rupees, "₹500.50" otherwise (same look as the booking screens). */
 export const fee = (minor: number) =>
   minor === 0
     ? "Free"
     : new Intl.NumberFormat("en-IN", {
         style: "currency",
         currency: "INR",
+        minimumFractionDigits: minor % 100 === 0 ? 0 : 2,
+        maximumFractionDigits: 2,
       }).format(minor / 100);
 export const modeLabel = (mode: string) =>
   mode === "online" ? "Online" : "In-clinic";

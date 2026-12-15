@@ -26,6 +26,12 @@ export type PrescriptionVersion = {
   uploaded_at: string;
 };
 
+/** GET /prescriptions (patient): versions grouped by appointment, newest appointment first, current version first. */
+export type PrescriptionGroup = {
+  appointment: { reference: string; starts_at: string; mode: "online" | "in_clinic"; doctor: { slug: string; name: string } };
+  versions: PrescriptionVersion[];
+};
+
 export type PaymentEvent = {
   id: string;
   type: "received" | "reversed" | "refunded";

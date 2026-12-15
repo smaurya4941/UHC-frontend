@@ -53,6 +53,18 @@ export function MissingLinkPill({ appointment: a }: { appointment: Pick<Appointm
   );
 }
 
+/** In-clinic attendance for doctor and staff lists (UI-DOC-001 queue): "Checked in 9:52 am" or "Not checked in". */
+export function AttendancePill({ appointment: a }: { appointment: Pick<Appointment, "status" | "mode" | "checked_in_at"> }) {
+  if (a.mode !== "in_clinic" || (a.status !== "confirmed" && a.status !== "in_progress")) return null;
+  return a.checked_in_at ? (
+    <Pill tone="teal" icon="check">
+      Checked in {time(a.checked_in_at)}
+    </Pill>
+  ) : (
+    <Pill tone="slate">Not checked in</Pill>
+  );
+}
+
 export function ModePill({ mode }: { mode: Mode }) {
   return mode === "online" ? (
     <Pill tone="teal" icon="video">

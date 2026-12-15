@@ -11,7 +11,9 @@ import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { AppointmentRows } from "./AppointmentRows";
 import { errorText, newKey, post, useClock, useQuery, useSiteInfo } from "./api";
-import { dateLong, dateShort, fee, isActive, MODE_PHOTO, modeLabel, range, until, blockedText } from "./format";
+import { dateLong, dateShort, fee, isActive, MODE_PHOTO, modeLabel, range, time, until, blockedText } from "./format";
+import { useJoinState } from "@/features/consultation/MeetingLink";
+import type { PrescriptionGroup } from "@/features/consultation/types";
 import { DateTimePicker } from "./SlotPicker";
 import type { Appointment, Slot } from "./types";
 import { EmptyState, ErrorBlock, LinkButton, LoadingBlock, ModePill, PageHeading, Pager, SectionCard, StatusPill, Tabs } from "./ui";
@@ -61,13 +63,106 @@ export function NextAppointment({ appointment: a }: { appointment: Appointment }
           {range(a.starts_at, a.ends_at)} · {fee(a.fee_minor)}
         </p>
         {a.status === "pending_confirmation" && <p className="text-sm text-amber-900">Waiting for the clinic to confirm.</p>}
-        <div className="mt-1">
-          <LinkButton href={`${BASE}/appointments/${a.reference}`} icon="arrowRight">View appointment</LinkButton>
+        {a.mode === "in_clinic" && a.location && (
+          <p className="flex items-center gap-2 text-sm text-slate-700">
+            <Icon name="mapPin" className="h-4 w-4 text-brand-blue" /> {a.location}
+          </p>
+        )}
+        <div className="mt-1 flex flex-wrap items-center gap-3">
+          <JoinButton appointment={a} />
+          <LinkButton href={`${BASE}/appointments/${a.reference}`} variant={a.mode === "online" && a.status !== "pending_confirmation" ? "secondary" : "primary"} icon="arrowRight">
+            View details
+          </LinkButton>
         </div>
       </div>
     </section>
   );
 }
+
+/** Online visit: "Join" once the link window is open (goes to the UI-PAT-005 notice), otherwise when it opens. */
+function JoinButton({ appointment: a }: { appointment: Appointment }) {
+  const { live, view, state } = useJoinState(a);
+  if (!live || !view) return null;
+  if (state === "open" && view.set) return <LinkButton href={`${BASE}/appointments/${a.reference}/join`} icon="video">Join</LinkButton>;
+  if (state === "not_open" && view.opens_at) return <span className="text-sm font-semibold text-slate-700">Join opens {time(view.opens_at)} IST</span>;
+  if (state === "not_set") return <span className="text-sm text-slate-600">The video link is not added yet</span>;
+  return null;
+}
+
+type Attention = { key: string; text: React.ReactNode; href: string; action: string; tone: "amber" | "blue" | "green" };
+
+/** UI-PAT-001 "Needs your attention": pending requests, change requests waiting, prescriptions issued in the last 14 days. */
+function NeedsAttention({ active }: { active: Appointment[] }) {
+  const clock = useClock(60_000);
+  const rx = useQuery<{ data: PrescriptionGroup[] }>("/prescriptions?per_page=5");
+  const items: Attention[] = [];
+  for (const a of active) {
+    if (a.status === "pending_confirmation") {
+      items.push({
+        key: `p-${a.reference}`,
+        tone: "amber",
+        href: `${BASE}/appointments/${a.reference}`,
+        action: "View",
+        text: (
+          <>
+            Request with <strong>{a.doctor.name}</strong> for {dateShort(a.starts_at)} is awaiting confirmation{a.expires_at ? ` until ${time(a.expires_at)}` : ""}.
+          </>
+        ),
+      });
+    }
+    if (a.pending_reschedule) {
+      items.push({
+        key: `r-${a.reference}`,
+        tone: "blue",
+        href: `${BASE}/appointments/${a.reference}`,
+        action: "View",
+        text: (
+          <>
+            Your request to move the visit with <strong>{a.doctor.name}</strong> to {dateShort(a.pending_reschedule.target_starts_at)}, {time(a.pending_reschedule.target_starts_at)} is waiting for approval.
+          </>
+        ),
+      });
+    }
+  }
+  for (const g of rx.data?.data ?? []) {
+    const current = g.versions.find((v) => !v.superseded);
+    if (current && clock !== null && clock - new Date(current.uploaded_at).getTime() < 14 * 86_400_000) {
+      items.push({
+        key: `rx-${g.appointment.reference}`,
+        tone: "green",
+        href: "/dashboard/prescriptions",
+        action: "Download",
+        text: (
+          <>
+            A prescription from <strong>{g.appointment.doctor.name}</strong> is available ({dateShort(current.uploaded_at)}).
+          </>
+        ),
+      });
+    }
+  }
+  if (items.length === 0) return null;
+  const tone = { amber: "border-amber-300 bg-amber-50 text-amber-950", blue: "border-sky-200 bg-sky-50 text-brand-navy", green: "border-emerald-200 bg-emerald-50 text-emerald-950" };
+  return (
+    <SectionCard title="Needs your attention">
+      <ul className="space-y-2">
+        {items.map((item) => (
+          <li key={item.key} className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm ${tone[item.tone]}`}>
+            <span className="min-w-0 flex-1">{item.text}</span>
+            <Link href={item.href} className="font-semibold text-brand-blue hover:underline">
+              {item.action}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </SectionCard>
+  );
+}
+
+const QUICK_LINKS = [
+  { href: "/dashboard/appointments", label: "Appointments", text: "Upcoming and past visits", icon: "calendar" },
+  { href: "/dashboard/prescriptions", label: "Prescriptions", text: "Download your files", icon: "file" },
+  { href: "/doctors", label: "Find a doctor", text: "Book online or in the clinic", icon: "search" },
+] as const;
 
 export function PatientOverview() {
   const { user } = useAuth();
@@ -76,7 +171,7 @@ export function PatientOverview() {
   return (
     <div className="space-y-6">
       <EmailVerificationNotice />
-      <PageHeading title={`Hello, ${user?.name.split(" ")[0] ?? "there"}`} subtitle="Your appointments and care in one place." action={<LinkButton href="/doctors" icon="search">Find a doctor</LinkButton>} />
+      <PageHeading title={`Welcome, ${user?.name.split(" ")[0] ?? "there"}`} subtitle="Your appointments and care in one place." action={<LinkButton href="/doctors" icon="plus">Book appointment</LinkButton>} />
       {mine.error ? (
         <ErrorBlock message={errorText(mine.error, "Your appointments could not be loaded.")} onRetry={mine.reload} />
       ) : mine.loading ? (
@@ -105,6 +200,20 @@ export function PatientOverview() {
           </ul>
         </SectionCard>
       )}
+      {!mine.loading && !mine.error && <NeedsAttention active={mine.active} />}
+      <nav aria-label="Quick links" className="grid gap-3 sm:grid-cols-3">
+        {QUICK_LINKS.map((l) => (
+          <Link key={l.href} href={l.href} className="flex items-center gap-3 rounded-lg bg-white p-4 ring-1 ring-slate-200/70 hover:ring-brand-blue">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sky-50 text-brand-blue">
+              <Icon name={l.icon} className="h-5 w-5" />
+            </span>
+            <span>
+              <strong className="block text-brand-navy">{l.label}</strong>
+              <span className="text-sm text-slate-600">{l.text}</span>
+            </span>
+          </Link>
+        ))}
+      </nav>
     </div>
   );
 }

@@ -116,6 +116,8 @@ async function Profile({ params, searchParams }: PageProps<"/doctors/[slug]">) {
               services={d.services.map((s) => ({ ...s, mode: s.mode as Mode }))}
               location={d.location}
               initialMode={typeof query.mode === "string" ? query.mode : undefined}
+              initialDate={typeof query.date === "string" ? query.date : undefined}
+              initialStart={typeof query.start === "string" ? query.start : undefined}
             />
           </Suspense>
         </aside>

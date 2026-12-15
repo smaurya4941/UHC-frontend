@@ -40,7 +40,8 @@ function ProfileForm({ user }: { user: User }) {
     e.preventDefault();
     setSaving(true);
     setError(null);
-    const body: Record<string, string | null> = { name: form.name, phone: form.phone };
+    const body: Record<string, string | null> = { name: form.name };
+    if (user.phone || form.phone.trim()) body.phone = form.phone;
     if (p !== undefined && p !== null) {
       for (const key of ["date_of_birth", "gender", "address", "emergency_contact_name", "emergency_contact_phone"] as const) {
         body[key] = form[key] === "" ? null : form[key];
@@ -63,7 +64,7 @@ function ProfileForm({ user }: { user: User }) {
       {error && Object.keys(error.errors).length === 0 && <div className="md:col-span-2"><Alert tone="error">{error.message}</Alert></div>}
       <Field label="Full name" required value={form.name} onChange={set("name")} error={error?.field("name")} />
       <Field label="Current email" value={user.email} disabled />
-      <Field label="Mobile number" type="tel" inputMode="numeric" required value={form.phone} onChange={set("phone")} error={error?.field("phone")} />
+      <Field label={user.phone ? "Mobile number" : "Mobile number (optional)"} type="tel" inputMode="numeric" required={!!user.phone} value={form.phone} onChange={set("phone")} error={error?.field("phone")} />
       {p && (
         <>
           <Field label="Date of birth" type="date" value={form.date_of_birth} onChange={set("date_of_birth")} error={error?.field("date_of_birth")} />

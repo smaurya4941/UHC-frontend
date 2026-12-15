@@ -47,6 +47,7 @@ export type User = {
   email: string;
   phone: string | null;
   email_verified: boolean;
+  email_verification_required: boolean;
   status: "active" | "suspended" | "inactive";
   roles: Role[];
   primary_role: Role | null;

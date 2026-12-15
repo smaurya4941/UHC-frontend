@@ -1,14 +1,15 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
-import { Checkbox, Field, SelectField } from "@/components/ui/Field";
+import { useId, useRef, useState, type FormEvent } from "react";
+import { Button } from "@/components/ui/Button";
+import { Field } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
 import { ApiError } from "@/lib/api";
-import { errorText, fieldErrors, istToIso, newKey, send, toPaise, useQuery, useSiteInfo } from "./api";
+import { errorText, fieldErrors, newKey, send, useQuery, useSiteInfo } from "./api";
 import type { Page, PublicClinic } from "./types";
-import { inputClass, Labelled, SubmitButton, textareaClass } from "./ui";
+import { inputClass, Labelled, textareaClass } from "./ui";
 
-type Item = { id: string; name: string };
+type Specialty = { slug: string; name: string };
 
 /**
  * The guest rental enquiry (no account). One Idempotency-Key per attempt: a retry of the SAME request reuses it so a
@@ -17,7 +18,9 @@ type Item = { id: string; name: string };
 export function PublicEnquiryForm({ clinicId, onClinicChange, lockClinic = false }: { clinicId: string; onClinicChange?: (id: string) => void; lockClinic?: boolean }) {
   const site = useSiteInfo() as ({ rental?: { consent_version: string } } & Record<string, unknown>) | null;
   const clinics = useQuery<Page<PublicClinic>>("/clinics?per_page=50&sort=room");
-  const specialties = useQuery<{ data: Item[] }>("/specializations");
+  const specialties = useQuery<{ data: Specialty[] }>("/specializations");
+  const specialtyListId = useId();
+  const consentNoticeId = useId();
   const attempt = useRef<{ body: string; key: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -28,18 +31,17 @@ export function PublicEnquiryForm({ clinicId, onClinicChange, lockClinic = false
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (busy || !consentVersion) return;
+    if (busy) return;
+    if (!consentVersion) {
+      setError("The enquiry form could not load the contact terms. Refresh the page and try again.");
+      return;
+    }
     const f = new FormData(e.currentTarget);
     const text = (k: string) => String(f.get(k) ?? "").trim();
-    const budgetText = text("budget");
-    const budget = budgetText ? toPaise(budgetText) : null;
-    if (budgetText && budget === null) return setError(new ApiError(422, "Enter the budget as an amount in rupees.", { budget_minor: ["Enter the budget as an amount in rupees."] }, "VALIDATION_FAILED"));
-    const specialty = text("specialty") === "Other" ? text("specialty_other") : text("specialty");
     const body = {
-      name: text("name"), phone: text("phone"), email: text("email") || null, specialty,
-      clinic_id: clinicId || null, requirements: text("requirements") || null, budget_minor: budget,
-      move_in: text("move_in") || null, preferred_visit: text("preferred_visit") ? istToIso(text("preferred_visit")) : null,
-      consent: f.get("consent") === "on", consent_version: consentVersion, website: text("website"),
+      name: text("name"), phone: text("phone"), email: text("email") || null, specialty: text("specialty"),
+      clinic_id: clinicId || null, requirements: text("requirements") || null,
+      consent: true, consent_version: consentVersion, website: text("website"),
     };
     const json = JSON.stringify(body);
     if (attempt.current?.body !== json) attempt.current = { body: json, key: newKey() };
@@ -73,43 +75,37 @@ export function PublicEnquiryForm({ clinicId, onClinicChange, lockClinic = false
 
   const rateLimited = error instanceof ApiError && error.status === 429;
   return (
-    <form onSubmit={submit} noValidate className="space-y-4 rounded-lg border border-slate-200 bg-white p-5 md:p-7">
+    <form onSubmit={submit} className="space-y-3 rounded-lg border border-slate-200 bg-white p-5 md:p-6">
       <h2 className="text-xl font-bold text-brand-navy">Send a rental enquiry</h2>
-      <p className="text-sm text-slate-600">No account needed. An enquiry does not reserve a clinic.</p>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Full name" name="name" autoComplete="name" required error={first("name")} />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label="Name" name="name" autoComplete="name" minLength={2} maxLength={150} required error={first("name")} />
         <Field label="Mobile number" name="phone" type="tel" autoComplete="tel" required placeholder="+91 98100 00000" error={first("phone")} />
-        <Field label="Email (optional)" name="email" type="email" autoComplete="email" className="sm:col-span-2" error={first("email")} />
-        <SelectField label="Specialization" name="specialty" required defaultValue="" error={first("specialty")}>
-          <option value="" disabled>Choose one</option>
-          {specialties.data?.data.map((s) => <option key={s.id} value={s.name}>{s.name}</option>)}
-          <option value="Other">Other</option>
-        </SelectField>
-        <Field label="If other, which?" name="specialty_other" maxLength={150} />
+        <Field label="Email (optional)" name="email" type="email" autoComplete="email" maxLength={254} error={first("email")} />
+        <Field label="Specialization" name="specialty" list={specialtyListId} minLength={2} maxLength={150} placeholder="Type or choose a specialization" required error={first("specialty")} />
+        <datalist id={specialtyListId}>
+          {specialties.data?.data.map(({ slug, name }) => <option key={slug} value={name} />)}
+        </datalist>
         <Labelled label="Preferred clinic" error={first("clinic_id")} className="sm:col-span-2">
           <select value={clinicId} disabled={lockClinic} onChange={(e) => onClinicChange?.(e.target.value)} className={inputClass}>
             <option value="">No preference</option>
             {clinics.data?.data.map((c) => <option key={c.id} value={c.id}>{c.title} · {c.floor}{c.availability.status !== "available" ? " (check availability)" : ""}</option>)}
           </select>
         </Labelled>
-        <Labelled label={clinicId ? "Requirements (optional)" : "What are you looking for?"} error={first("requirements")} className="sm:col-span-2">
-          <textarea name="requirements" rows={3} maxLength={2000} className={textareaClass} placeholder="Room size, facilities, your practice and when you would like to start" />
+        <Labelled label="What are you looking for? (optional)" error={first("requirements")} className="sm:col-span-2">
+          <textarea name="requirements" rows={2} maxLength={2000} className={textareaClass} placeholder="Room size, facilities or other needs" />
         </Labelled>
-        <Field label="Monthly budget in rupees (optional)" name="budget" inputMode="decimal" error={first("budget_minor")} />
-        <Field label="Preferred move-in date (optional)" name="move_in" type="date" error={first("move_in")} />
-        <Field label="Preferred time to visit (optional)" name="preferred_visit" type="datetime-local" className="sm:col-span-2" hint="India Standard Time. The team confirms the actual time with you." error={first("preferred_visit")} />
       </div>
       {/* Honeypot: invisible and unreachable for people and screen readers. Bots fill it. */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label>Website<input name="website" type="text" tabIndex={-1} autoComplete="off" /></label>
       </div>
-      <Checkbox name="consent" label="I agree that UHC may contact me about this enquiry." error={first("consent") ?? first("consent_version")} />
+      <p id={consentNoticeId} className="text-sm text-slate-600">By sending this enquiry, you agree that UHC may contact you about it.</p>
       {error != null && (
         <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm font-medium text-red-800">
-          {rateLimited ? "You have sent several enquiries recently. Please wait a while, or call us." : errorText(error)}
+          {rateLimited ? "You have sent several enquiries recently. Please wait a while, or call us." : errorText(error, typeof error === "string" ? error : undefined)}
         </p>
       )}
-      <SubmitButton busy={busy}>{busy ? "Sending…" : "Send enquiry"}</SubmitButton>
+      <Button type="submit" loading={busy} aria-describedby={consentNoticeId}>{busy ? "Sending…" : "Send enquiry"}</Button>
     </form>
   );
 }

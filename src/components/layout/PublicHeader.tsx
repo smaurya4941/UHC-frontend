@@ -11,9 +11,9 @@ import { homePathFor } from "@/lib/roles";
 
 const NAV = [
   { href: "/consult", label: "Consult a Doctor" },
-  { href: "/clinics", label: "Find a Clinic" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
+  { href: "/clinics", label: "Work with us" },
 ];
 
 export function PublicHeader() {

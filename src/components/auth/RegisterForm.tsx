@@ -9,7 +9,7 @@ import { Checkbox, Field } from "@/components/ui/Field";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 
-const EMPTY = { name: "", email: "", phone: "", password: "", password_confirmation: "" };
+const EMPTY = { email: "", phone: "", password: "" };
 
 export function RegisterForm() {
   const { register } = useAuth();
@@ -17,6 +17,7 @@ export function RegisterForm() {
   const [form, setForm] = useState(EMPTY);
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [adult, setAdult] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -27,7 +28,13 @@ export function RegisterForm() {
     setSubmitting(true);
     setError(null);
     try {
-      await register({ ...form, accept_terms: acceptTerms, adult_declaration: adult });
+      await register({
+        email: form.email,
+        password: form.password,
+        phone: form.phone.trim() || undefined,
+        accept_terms: acceptTerms,
+        adult_declaration: adult,
+      });
       router.replace("/dashboard?welcome=1");
     } catch (err) {
       setError(err instanceof ApiError ? err : new ApiError(0, "Could not reach the server. Please try again."));
@@ -41,37 +48,31 @@ export function RegisterForm() {
     <form onSubmit={onSubmit} noValidate className="space-y-4">
       {error && !hasFieldErrors && <Alert tone="error">{error.message}</Alert>}
 
-      <Field label="Full name" autoComplete="name" required value={form.name} onChange={set("name")} error={error?.field("name")} />
       <Field label="Email" type="email" autoComplete="email" required value={form.email} onChange={set("email")} error={error?.field("email")} />
+      <div className="relative [&_input]:pr-20">
+        <Field
+          label="Password"
+          type={showPassword ? "text" : "password"}
+          autoComplete="new-password"
+          required
+          value={form.password}
+          onChange={set("password")}
+          error={error?.field("password")}
+          hint="At least 8 characters, including uppercase and lowercase letters and a number."
+        />
+        <button type="button" className="absolute top-6 right-1 min-h-11 rounded-md px-3 text-sm font-semibold text-brand-blue hover:underline" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword((visible) => !visible)}>
+          {showPassword ? "Hide" : "Show"}
+        </button>
+      </div>
       <Field
-        label="Mobile number"
+        label="Mobile number (optional)"
         type="tel"
-        inputMode="numeric"
+        inputMode="tel"
         autoComplete="tel-national"
-        required
         placeholder="98765 43210"
         value={form.phone}
         onChange={set("phone")}
         error={error?.field("phone")}
-        hint="10-digit Indian mobile number"
-      />
-      <Field
-        label="Password"
-        type="password"
-        autoComplete="new-password"
-        required
-        value={form.password}
-        onChange={set("password")}
-        error={error?.field("password")}
-        hint="At least 8 characters with upper and lower case letters and a number"
-      />
-      <Field
-        label="Confirm password"
-        type="password"
-        autoComplete="new-password"
-        required
-        value={form.password_confirmation}
-        onChange={set("password_confirmation")}
       />
       <Checkbox
         checked={adult}

@@ -144,6 +144,9 @@ async function Directory({ searchParams }: PageProps<"/doctors">) {
           ) : (
             <div className="mt-4 rounded-lg border border-slate-200 p-6">
               <h3 className="font-bold text-brand-navy">{total ? "No doctors on this page" : "No doctors match these filters"}</h3>
+              {filters.specialization === "dentistry" && (
+                <p className="mt-1 text-sm text-slate-600">For help arranging a dental appointment, <Link href="/contact" className="font-semibold text-brand-blue underline">contact UHC reception</Link>.</p>
+              )}
               <p className="mt-1 text-sm text-slate-600">Try another name, specialty, consultation mode or language.</p>
               <Link href="/doctors" className="mt-2 inline-flex min-h-10 items-center text-sm font-semibold text-brand-blue hover:underline">Clear all filters</Link>
             </div>

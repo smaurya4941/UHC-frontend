@@ -3,14 +3,10 @@ import { Suspense } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { Icon } from "@/components/ui/Icon";
 import { getSiteInfo } from "@/lib/site";
-import { DEMO_CONTACT } from "@/lib/demo/data";
 import { PublicSpecialties } from "@/features/doctors/PublicCatalog";
 
 export async function PublicFooter() {
-  const site = await getSiteInfo();
-  const address = site.address || DEMO_CONTACT.address;
-  const phone = site.contact_phone || DEMO_CONTACT.contact_phone;
-  const email = site.contact_email || DEMO_CONTACT.contact_email;
+  const { address, contact_phone: phone, contact_email: email, tagline } = await getSiteInfo();
 
   const columns = [
     {
@@ -20,8 +16,8 @@ export async function PublicFooter() {
     {
       title: "Practice with us",
       links: [
-        { href: "/clinics", label: "Find a clinic" },
-        { href: "/clinics#facilities", label: "Building facilities" },
+        { href: "/clinics", label: "Work with us" },
+        { href: "/clinics#facilities", label: "Practice support" },
         { href: "/clinics#enquiry", label: "Send an enquiry" },
       ],
     },
@@ -30,6 +26,7 @@ export async function PublicFooter() {
       links: [
         { href: "/about", label: "About us" },
         { href: "/contact", label: "Contact" },
+        { href: "/faqs", label: "FAQs" },
         { href: "/privacy", label: "Privacy policy" },
         { href: "/terms", label: "Terms & conditions" },
       ],
@@ -44,7 +41,7 @@ export async function PublicFooter() {
             <Logo />
           </div>
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-slate-400">
-            {site.tagline} Verified doctors online and in-clinic, and ready-to-use clinic spaces, all under one roof.
+            {tagline} Consult a doctor or find a professionally managed clinic space in Gurugram.
           </p>
           <ul className="mt-6 space-y-3 text-sm">
             <li className="flex gap-3">
@@ -59,7 +56,7 @@ export async function PublicFooter() {
             </li>
             <li className="flex gap-3">
               <Icon name="mail" className="h-5 w-5 shrink-0 text-brand-teal" />
-              <a className="hover:text-white" href={`mailto:${email}`}>
+              <a className="min-w-0 wrap-anywhere hover:text-white" href={`mailto:${email}`}>
                 {email}
               </a>
             </li>
@@ -99,7 +96,7 @@ export async function PublicFooter() {
               Medical emergency? Call <strong className="text-white">112</strong> or visit the nearest emergency department. UHC booking is not an emergency service.
             </span>
           </p>
-          <p className="text-slate-500">© Unified Health Clinics · Demo build</p>
+          <p className="text-slate-500">© Unified Health Clinics</p>
         </div>
       </div>
     </footer>

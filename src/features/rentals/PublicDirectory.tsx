@@ -32,7 +32,7 @@ export function PriceLine({ clinic }: { clinic: PublicClinic }) {
     : <p className="text-sm font-semibold text-slate-700">Price on enquiry</p>;
 }
 
-export function PublicDirectory({ children }: { children: ReactNode }) {
+export function PublicDirectory({ address, children }: { address: string; children: ReactNode }) {
   const [input, setInput] = useState("");
   const [q, setQ] = useState("");
   const [availability, setAvailability] = useState("");
@@ -43,7 +43,7 @@ export function PublicDirectory({ children }: { children: ReactNode }) {
   const [page, setPage] = useState(1);
   const [clinicId, setClinicId] = useState("");
 
-  const params = new URLSearchParams({ per_page: "10", page: String(page), sort });
+  const params = new URLSearchParams({ per_page: "5", page: String(page), sort });
   if (q) params.set("q", q);
   if (availability) params.set("availability", availability);
   if (floor) params.set("floor", floor);
@@ -67,9 +67,12 @@ export function PublicDirectory({ children }: { children: ReactNode }) {
         <div className="absolute inset-0 bg-gradient-to-r from-brand-navy via-brand-navy/85 to-brand-navy/40" aria-hidden="true" />
         <div className={`${container} relative`}>
           <div className="max-w-2xl">
-            <p className="flex items-center gap-1.5 text-sm font-semibold text-brand-teal"><Icon name="mapPin" className="h-4 w-4 shrink-0" /> UHC Tower, Sector 18, Noida</p>
+            <p className="flex items-center gap-1.5 text-sm font-semibold text-brand-teal"><Icon name="mapPin" className="h-4 w-4 shrink-0" /> {address}</p>
             <h1 id="clinic-directory-title" className="mt-3 text-[2.375rem] leading-[1.1] font-bold sm:text-5xl">Your own clinic, ready to start</h1>
-            <p className="mt-4 max-w-lg text-lg text-blue-50">Furnished consultation rooms for monthly rent, with a shared reception, waiting lounges and parking for your patients.</p>
+            <p className="mt-4 max-w-lg text-lg text-blue-50">Professionally managed clinic spaces with appointment coordination and administrative support.</p>
+            <a href="#facilities" className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-white underline decoration-white/60 underline-offset-4 hover:decoration-white">
+              Compare clinic types <Icon name="chevronDown" className="h-4 w-4" />
+            </a>
             <form role="search" aria-label="Search clinic rooms" onSubmit={search} className="mt-7 grid gap-1.5 overflow-hidden rounded-xl bg-white p-1.5 text-brand-navy shadow-lg focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-white sm:grid-cols-[1fr_auto]">
               <label className="flex min-w-0 items-center gap-2.5 px-3.5 sm:px-4">
                 <Icon name="search" className="h-5 w-5 shrink-0 text-slate-500" />
@@ -123,7 +126,7 @@ export function PublicDirectory({ children }: { children: ReactNode }) {
           <div className="mb-4 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
             <div aria-live="polite" aria-atomic="true">
               <h2 id="clinic-results" className="text-2xl leading-tight font-bold text-brand-navy">
-                {result.data ? `${result.data.meta.total} ${result.data.meta.total === 1 ? "clinic" : "clinics"} at UHC Tower` : "Clinics at UHC Tower"}
+                {result.data ? `${result.data.meta.total} ${result.data.meta.total === 1 ? "clinic" : "clinics"}` : "Explore clinic spaces"}
               </h2>
               <p className="mt-1 text-sm text-slate-600">{q ? <>Results for <strong className="break-all">&ldquo;{q}&rdquo;</strong></> : "Furnished rooms for monthly rent. Availability is shown for today; confirm dates with us."}</p>
             </div>
@@ -175,11 +178,11 @@ export function PublicDirectory({ children }: { children: ReactNode }) {
           )}
         </section>
 
-        <aside aria-label="Renting at UHC Tower" className="rounded-xl border border-slate-200 bg-surface p-5 lg:sticky lg:top-24">
-          <h2 className="text-lg font-bold text-brand-navy">Renting at UHC Tower</h2>
-          <p className="mt-2 flex items-center gap-2 text-sm text-slate-700"><Icon name="mapPin" className="h-4 w-4 shrink-0 text-brand-blue" />CIPL Office, Sector 18, Noida, Uttar Pradesh</p>
+        <aside aria-label="Renting at UHC" className="rounded-xl border border-slate-200 bg-surface p-5 lg:sticky lg:top-24">
+          <h2 className="text-lg font-bold text-brand-navy">Renting at UHC</h2>
+          <p className="mt-2 flex items-center gap-2 text-sm text-slate-700"><Icon name="mapPin" className="h-4 w-4 shrink-0 text-brand-blue" />{address}</p>
           <p className="mt-4 border-t border-slate-200 pt-4 text-sm text-slate-700">Rooms are rented by the month under a written agreement signed with our team. An enquiry does not reserve a room.</p>
-          <a href="#facilities" className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand-blue hover:underline">See building facilities <Icon name="arrowRight" className="h-4 w-4" /></a>
+          <a href="#facilities" className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand-blue hover:underline">Compare clinic types <Icon name="arrowRight" className="h-4 w-4" /></a>
           <a href="#enquiry" className={`${secondary} mt-2 w-full`} onClick={() => setClinicId("")}>Request a visit</a>
         </aside>
       </div>
@@ -190,7 +193,7 @@ export function PublicDirectory({ children }: { children: ReactNode }) {
         <div className={`${container} grid gap-6 md:grid-cols-[1fr_1.5fr] md:gap-10`}>
           <div>
             <h2 id="enquiry-title" className="text-2xl leading-tight font-bold text-brand-navy">Plan a clinic visit</h2>
-            <p className="mt-2 max-w-md text-sm text-slate-700">Tell the leasing team which room you are interested in and when you would like to visit.</p>
+            <p className="mt-2 max-w-md text-sm text-slate-700">Send your contact details and the leasing team will help you find a room or arrange a visit.</p>
             <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm text-slate-700">
               <li>Send your enquiry.</li><li>Tour the room and shared facilities.</li><li>Review the monthly agreement with the leasing team.</li>
             </ol>

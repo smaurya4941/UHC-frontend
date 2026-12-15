@@ -1,21 +1,17 @@
 ﻿import type { Metadata } from "next";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { Container } from "@/components/premium/Section";
-import { EnquiryForm } from "@/features/demo/EnquiryForm";
-import { DEMO_CONTACT } from "@/lib/demo/data";
+import { ButtonLink } from "@/components/ui/Button";
 import { getSiteInfo } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Contact us", description: "Contact Unified Health Clinics about appointments or clinic rentals." };
 
 export default async function ContactPage() {
-  const site = await getSiteInfo();
-  const phone = site.contact_phone || DEMO_CONTACT.contact_phone;
-  const email = site.contact_email || DEMO_CONTACT.contact_email;
+  const { address, contact_phone: phone, contact_email: email } = await getSiteInfo();
   const details: { icon: IconName; title: string; value: string; href?: string }[] = [
     { icon: "phone", title: "Call reception", value: phone, href: `tel:${phone.replace(/\s/g, "")}` },
     { icon: "mail", title: "Email", value: email, href: `mailto:${email}` },
-    { icon: "mapPin", title: "Address", value: site.address || DEMO_CONTACT.address },
-    { icon: "clock", title: "Reception hours", value: DEMO_CONTACT.hours },
+    { icon: "mapPin", title: "Address", value: address },
   ];
 
   return (
@@ -51,7 +47,14 @@ export default async function ContactPage() {
             <span>For medical emergencies call <strong>112</strong> or visit the nearest emergency department.</span>
           </p>
         </div>
-        <EnquiryForm kind="contact" title="Send us a message" submitLabel="Send message" />
+        <section className="rounded-lg border border-slate-200 bg-white p-5 md:p-7">
+          <h2 className="text-xl font-bold text-brand-navy">How can we help?</h2>
+          <p className="mt-2 text-sm text-slate-700">Email the UHC team about your visit, or request a tour of the clinic spaces in Gurugram.</p>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <ButtonLink href={`mailto:${email}`}>Email UHC</ButtonLink>
+            <ButtonLink href="/clinics#enquiry" variant="secondary">Request a clinic visit</ButtonLink>
+          </div>
+        </section>
       </Container>
     </>
   );

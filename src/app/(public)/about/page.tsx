@@ -5,7 +5,7 @@ import { Container } from "@/components/premium/Section";
 
 export const metadata: Metadata = {
   title: "About UHC",
-  description: "Unified Health Clinics brings verified specialists and ready-to-use clinic spaces together in one building.",
+  description: "Unified Health Clinics offers doctor consultations and professionally managed clinic spaces in Gurugram.",
 };
 
 const values: { icon: IconName; title: string; text: string }[] = [
@@ -15,24 +15,16 @@ const values: { icon: IconName; title: string; text: string }[] = [
   { icon: "lock", title: "Patient privacy", text: "UHC handles your appointment and health details within the patient portal." },
 ];
 
-const floors = [
-  { floor: "4", label: "Procedures and dental", note: "Larger clinics with power backup" },
-  { floor: "3", label: "Specialist clinics", note: "Cardiology and orthopaedics" },
-  { floor: "2", label: "Consultation clinics", note: "General medicine and gynaecology" },
-  { floor: "1", label: "Family care", note: "Paediatrics and ENT" },
-  { floor: "G", label: "Reception and lounge", note: "Check-in, payments and waiting area" },
-];
-
 export default function AboutPage() {
   return (
     <>
       <section className="border-b border-slate-200 bg-surface py-8 md:py-12">
         <Container>
           <h1 className="text-3xl font-bold text-brand-navy md:text-4xl">About Unified Health Clinics</h1>
-          <p className="mt-3 max-w-2xl text-slate-700">UHC brings doctors and furnished clinic spaces together at UHC Tower in Noida. Patients can book a video consultation or visit a specialist in person.</p>
+          <p className="mt-3 max-w-2xl text-slate-700">UHC brings doctors and professionally managed clinic spaces together at DLF Alameda Central in Gurugram.</p>
           <div className="mt-5 flex flex-wrap gap-2">
             <ButtonLink href="/doctors">Find a doctor</ButtonLink>
-            <ButtonLink href="/clinics" variant="secondary">Find a clinic to rent</ButtonLink>
+            <ButtonLink href="/clinics" variant="secondary">Work with us</ButtonLink>
           </div>
         </Container>
       </section>
@@ -40,23 +32,12 @@ export default function AboutPage() {
       <section className="py-8 md:py-10">
         <Container className="grid items-start gap-6 lg:grid-cols-[1fr_1.1fr] lg:gap-10">
           <div>
-            <h2 className="text-2xl font-bold text-brand-navy">Care at UHC Tower</h2>
-            <p className="mt-2 max-w-xl text-sm text-slate-700">Compare specialists and choose a time that suits you. The shared reception handles check-in for in-person visits.</p>
-            <p className="mt-3 max-w-xl text-sm text-slate-700">Clinicians can rent furnished rooms by the month, with access to waiting areas and shared building facilities.</p>
+            <h2 className="text-2xl font-bold text-brand-navy">Care at UHC</h2>
+            <p className="mt-2 max-w-xl text-sm text-slate-700">Compare specialists, choose a time and request a video consultation or an in-person appointment in Gurugram.</p>
           </div>
           <div className="rounded-lg border border-slate-200">
-            <h2 className="border-b border-slate-200 bg-surface px-4 py-3 text-lg font-bold text-brand-navy">UHC Tower floor directory</h2>
-            <ol className="divide-y divide-slate-200">
-              {floors.map(({ floor, label, note }) => (
-                <li key={floor} className="flex items-center gap-3 px-4 py-3">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-surface text-sm font-semibold text-brand-teal-dark">{floor}</span>
-                  <div>
-                    <p className="font-semibold text-brand-navy">{label}</p>
-                    <p className="text-sm text-slate-600">{note}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
+            <h2 className="border-b border-slate-200 bg-surface px-4 py-3 text-lg font-bold text-brand-navy">Support for your practice</h2>
+            <p className="p-4 text-sm text-slate-700">Clinicians can rent ready-to-use clinic spaces with appointment coordination and administrative support from the UHC team.</p>
           </div>
         </Container>
       </section>

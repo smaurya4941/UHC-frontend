@@ -14,9 +14,9 @@ const FALLBACK: SiteInfo = {
   name: "Unified Health Clinics",
   short_name: "UHC",
   tagline: "Complete Care. Connected.",
-  contact_phone: "",
-  contact_email: "",
-  address: "",
+  contact_phone: "+91 99999 18600",
+  contact_email: "Unifiedhealthclinics@gmail.com",
+  address: "C-02, DLF Alameda Central, Sector 73, Gurugram",
   timezone: "Asia/Kolkata",
 };
 
@@ -33,9 +33,14 @@ export async function getSiteInfo(): Promise<SiteInfo> {
     const res = await fetch(`${backend}/api/v1/site-info`, { headers: { Accept: "application/json" } });
     if (!res.ok) return FALLBACK;
     const json = (await res.json()) as { data: SiteInfo };
-    return json.data;
+    return {
+      ...json.data,
+      contact_phone: json.data.contact_phone || FALLBACK.contact_phone,
+      contact_email: json.data.contact_email || FALLBACK.contact_email,
+      address: json.data.address || FALLBACK.address,
+    };
   } catch {
-    // Backend unreachable (e.g. during a build): render without contact details rather than fail.
+    // The backend may be unreachable during a build.
     return FALLBACK;
   }
 }

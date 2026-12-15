@@ -11,7 +11,7 @@ export function EmailVerificationNotice() {
   const [message, setMessage] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
 
-  if (!user || user.email_verified) return null;
+  if (!user || user.email_verification_required === false || user.email_verified) return null;
 
   async function resend() {
     setSending(true);
@@ -27,7 +27,7 @@ export function EmailVerificationNotice() {
 
   return (
     <Alert tone="warning" title="Please verify your email">
-      <p>We sent a verification link to {user.email}. You need a verified email to book appointments.</p>
+      <p>Verify {user.email} before booking. Request a new link if you need one.</p>
       <div className="mt-2 flex flex-wrap items-center gap-3">
         <Button type="button" variant="secondary" onClick={resend} loading={sending}>
           Resend link

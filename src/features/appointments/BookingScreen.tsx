@@ -126,7 +126,7 @@ export function BookingScreen({ slug }: { slug: string }) {
       </Container>
     );
   }
-  if (!user.email_verified) {
+  if (user.email_verification_required !== false && !user.email_verified) {
     return (
       <Container className="py-10">
         <Notice title="Verify your email to book">

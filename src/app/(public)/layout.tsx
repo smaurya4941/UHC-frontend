@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { DemoBanner } from "@/components/layout/DemoBanner";
 import { PublicFooter } from "@/components/layout/PublicFooter";
 import { PublicHeader } from "@/components/layout/PublicHeader";
 
@@ -13,7 +12,6 @@ export default function PublicLayout({ children }: LayoutProps<"/">) {
         Skip to content
       </a>
       <Suspense fallback={<header className="min-h-16" />}>
-        <DemoBanner />
         <PublicHeader />
       </Suspense>
       <main id="main" className="flex-1">

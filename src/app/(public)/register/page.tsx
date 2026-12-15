@@ -8,16 +8,14 @@ export const metadata: Metadata = { title: "Create patient account" };
 export default function RegisterPage() {
   return (
     <AuthCard
-      title="Create your account"
-      subtitle="Register as a patient to book consultations."
+      title="Create a patient account"
+      subtitle="Create an account to book and manage consultations."
       footer={
         <>
           Already registered?{" "}
           <Link href="/login" className="font-medium text-brand-blue hover:underline">
             Log in
           </Link>
-          <br />
-          Are you a doctor? Doctor registration opens with the Consult a Doctor module.
         </>
       }
     >

@@ -1,15 +1,19 @@
 ﻿import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import { FaqSection } from "@/components/premium/Blocks";
+import { ButtonLink } from "@/components/ui/Button";
 import { FeaturedDoctors, PublicSpecialties, specialtyIcon } from "@/features/doctors/PublicCatalog";
+import { HomeHero } from "@/features/home/HomeHero";
+import { Testimonials } from "@/features/home/Testimonials";
+import { blogPosts } from "@/features/home/blog";
+import { homeFaqs } from "@/features/home/faqs";
 import { Icon } from "@/components/ui/Icon";
-import { CONCERNS } from "@/lib/demo/catalog";
-import { CLINICS, DEMO_CONTACT, fee } from "@/lib/demo/data";
+import { CONCERNS } from "@/lib/public-catalog";
 import { getSiteInfo } from "@/lib/site";
 
 /*
  * Stock photos (Pexels licence, free for commercial use). Replace with the client's own photos when available.
- * public/home: hero-consultation 39192382, online-consult 39192375, clinic-visit 6749742, clinic-lobby 8459996.
  * public/home/concerns: general-medicine 5207339, dermatology 7581573, paediatrics 39192341,
  *   cardiology 7659573, orthopaedics 7298429, ent 5206946.
  * public/clinics: clinic-room-teal 7789603.
@@ -29,11 +33,10 @@ const concernPhotos: Record<string, string> = {
   ent: "/home/concerns/ent.webp",
 };
 
-const popularSpecialities = ["dermatology", "paediatrics", "general-medicine", "cardiology"];
+
 
 async function ReceptionPhone() {
-  const site = await getSiteInfo();
-  const phone = site.contact_phone || DEMO_CONTACT.contact_phone;
+  const { contact_phone: phone } = await getSiteInfo();
 
   return (
     <a href={`tel:${phone.replace(/\s/g, "")}`} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-white/40 px-5 font-semibold text-white hover:bg-white/10">
@@ -59,102 +62,76 @@ function SectionHeader({ id, title, text, link }: { id: string; title: string; t
 }
 
 export default function HomePage() {
-  const availableClinics = CLINICS.filter((clinic) => clinic.status === "available");
-  const startingRent = availableClinics.length ? Math.min(...availableClinics.map((clinic) => clinic.rent_minor)) : null;
-
   return (
     <>
-      {/* Hero */}
-      <section aria-labelledby="home-title" className="bg-surface">
-        <div className={`${container} grid gap-8 py-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] md:items-center md:py-14 lg:gap-14`}>
-          <div className="min-w-0">
-            <p className="flex items-center gap-1.5 text-sm font-semibold text-brand-teal-dark">
-              <Icon name="mapPin" className="h-4 w-4 shrink-0" />
-              UHC Tower, Sector 18, Noida
-            </p>
-            <h1 id="home-title" className="mt-3 max-w-xl text-[2.375rem] leading-[1.1] font-bold text-balance text-brand-navy sm:text-5xl">
-              See a specialist online or at our Noida clinic
-            </h1>
-            <p className="mt-4 max-w-lg text-lg leading-relaxed text-slate-700">
-              Video consultations and in-person visits with registered specialists. The fee and open times are on every profile.
-            </p>
+      <HomeHero />
 
-            <form action="/doctors" role="search" aria-label="Find a doctor" className="mt-6 flex max-w-xl flex-wrap gap-2 rounded-xl border border-slate-300 bg-white p-1.5 shadow-sm focus-within:border-brand-blue">
-              <label className="flex min-h-12 min-w-0 flex-[1_1_11rem] items-center gap-2.5 px-3">
-                <Icon name="search" className="h-5 w-5 shrink-0 text-slate-500" />
-                <span className="sr-only">Doctor name or speciality</span>
-                <input
-                  name="q"
-                  type="search"
-                  placeholder="Doctor, speciality or symptom"
-                  className="min-h-11 w-full min-w-0 text-base text-brand-navy placeholder:text-slate-500 focus-visible:outline-none"
-                />
-              </label>
-              <button type="submit" aria-label="Search doctors" className="min-h-12 flex-[1_0_auto] rounded-lg bg-brand-blue px-6 text-sm font-semibold text-white hover:bg-brand-blue-dark sm:flex-none">
-                Search
-              </button>
-            </form>
-
-            <Suspense>
-              <PublicSpecialties>{(specialties) => (
-                <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-600">
-                  Often searched:
-                  {specialties.filter(({ slug }) => popularSpecialities.includes(slug)).map(({ slug, name }) => (
-                    <Link key={slug} href={`/doctors?specialization=${encodeURIComponent(slug)}`} className="inline-flex min-h-9 items-center font-semibold text-brand-blue hover:underline">
-                      {name}
-                    </Link>
-                  ))}
-                </p>
-              )}</PublicSpecialties>
-            </Suspense>
+      <section aria-labelledby="home-doctors" className={`${container} py-12 md:py-16`}>
+        <div className="mb-7 grid items-end gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)]">
+          <div>
+            <h2 id="home-doctors" className={heading}>Doctors at UHC</h2>
+            <p className="mt-2 text-slate-600">Explore specialities, consultation fees and available times.</p>
           </div>
+          <form action="/doctors" role="search" aria-label="Find a doctor" className="flex min-w-0 items-center gap-2 rounded-xl border border-slate-300 p-1.5 focus-within:border-brand-blue">
+            <label className="flex min-w-0 flex-1 items-center gap-2 px-2">
+              <Icon name="search" className="h-5 w-5 shrink-0 text-brand-blue" />
+              <span className="sr-only">Doctor name or speciality</span>
+              <input name="q" type="search" placeholder="Doctor or speciality" className="min-h-11 w-full min-w-0 text-base text-brand-navy placeholder:text-slate-500 focus-visible:outline-none" />
+            </label>
+            <button type="submit" className="min-h-11 rounded-lg bg-brand-blue px-4 text-sm font-semibold text-white hover:bg-brand-blue-dark">Search</button>
+          </form>
+        </div>
+        <Suspense fallback={<p role="status">Loading doctors…</p>}><FeaturedDoctors /></Suspense>
+        <div className="mt-4 flex justify-end">
+          <Link href="/doctors" className={textLink}>See all doctors <Icon name="arrowRight" className="h-4 w-4" /></Link>
+        </div>
+      </section>
 
-          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
-            <Image
-              src="/home/hero-consultation.webp"
-              alt="A doctor listening to a patient during a consultation"
-              fill
-              priority
-              sizes="(max-width: 767px) 100vw, (max-width: 1279px) 50vw, 620px"
-              className="object-cover"
-            />
+      <section aria-labelledby="home-services" className="border-y border-slate-200 bg-surface py-12 md:py-16">
+        <div className={`${container} grid items-center gap-8 md:grid-cols-[minmax(0,4fr)_minmax(0,5fr)] md:gap-12 lg:gap-16`}>
+          <div className="max-w-md">
+            <span className="grid h-12 w-12 place-items-center rounded-xl bg-white text-brand-teal-dark ring-1 ring-slate-200">
+              <Icon name="video" className="h-6 w-6" />
+            </span>
+            <h2 id="home-services" className="mt-5 text-3xl leading-tight font-bold text-balance text-brand-navy lg:text-[2.75rem]">See a doctor online</h2>
+            <p className="mt-3 text-base leading-relaxed text-slate-700 sm:text-lg">
+              Meet a UHC specialist by video from your phone or laptop. Compare fees and available times before requesting an appointment.
+            </p>
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
+              <ButtonLink href="/doctors?mode=online" size="lg">
+                Find online doctors <Icon name="arrowRight" className="h-4 w-4" />
+              </ButtonLink>
+              <Link href="/doctors?mode=in_clinic" className={textLink}>Find in-clinic doctors</Link>
+            </div>
+          </div>
+          <div className="relative aspect-[16/10] overflow-hidden rounded-2xl shadow-soft">
+            <Image src="/home/mode-online.webp" alt="" fill sizes="(max-width: 767px) 100vw, (max-width: 1279px) 55vw, 660px" className="object-cover" />
           </div>
         </div>
       </section>
 
-      {/* Ways to get care: one large card and two smaller ones */}
-      <section aria-labelledby="home-services" className={`${container} py-14 md:py-16`}>
-        <SectionHeader id="home-services" title="How would you like to see a doctor?" />
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-          <Link href="/doctors?mode=online" className="group relative flex min-h-[22rem] flex-col justify-end overflow-hidden rounded-2xl lg:row-span-2 lg:min-h-full">
-            <Image src="/home/online-consult.webp" alt="A doctor on a video call with a patient" fill sizes="(max-width: 1023px) 100vw, 680px" className="object-cover transition duration-500 group-hover:scale-[1.03]" />
-            <div className="absolute inset-0 bg-gradient-to-t from-brand-navy/90 via-brand-navy/30 to-transparent" aria-hidden="true" />
-            <div className="relative p-6 text-white md:p-8">
-              <h3 className="text-2xl font-bold md:text-3xl">Consult online</h3>
-              <p className="mt-2 max-w-md text-blue-50">A video call with a specialist from home. No travel, no waiting room.</p>
-              <span className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg bg-white px-5 text-sm font-semibold text-brand-navy">
-                Find online doctors <Icon name="arrowRight" className="h-4 w-4" />
-              </span>
-            </div>
-          </Link>
-
-          {[
-            { href: "/doctors?mode=in_clinic", image: "/home/clinic-visit.webp", alt: "A doctor and a patient during an in-person visit", title: "Visit the clinic", text: "In-person appointments at UHC Tower, Sector 18.", cta: "Find in-clinic doctors" },
-            { href: "/clinics", image: "/home/clinic-lobby.webp", alt: "A clinic reception with a waiting area", title: "Rent a clinic", text: "For doctors: furnished rooms with a shared reception.", cta: "See available clinics" },
-          ].map((card) => (
-            <Link key={card.title} href={card.href} className="group grid overflow-hidden rounded-2xl border border-slate-200 bg-white sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)]">
-              <div className="relative aspect-[16/10] sm:aspect-auto sm:min-h-52">
-                <Image src={card.image} alt={card.alt} fill sizes="(max-width: 639px) 100vw, 260px" className="object-cover transition duration-500 group-hover:scale-[1.03]" />
-              </div>
-              <div className="flex flex-col p-5 md:p-6">
-                <h3 className="text-xl font-bold text-brand-navy">{card.title}</h3>
-                <p className="mt-1.5 text-slate-600">{card.text}</p>
-                <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-brand-blue group-hover:underline">
-                  {card.cta} <Icon name="arrowRight" className="h-4 w-4" />
-                </span>
-              </div>
-            </Link>
-          ))}
+      <section aria-labelledby="home-rent" className={`${container} grid items-center gap-8 py-12 md:grid-cols-[minmax(0,5fr)_minmax(0,4fr)] md:gap-12 md:py-16 lg:gap-16`}>
+        <div className="max-w-md md:col-start-2 md:row-start-1">
+          <span className="grid h-12 w-12 place-items-center rounded-xl bg-surface text-brand-teal-dark ring-1 ring-slate-200">
+            <Icon name="building" className="h-6 w-6" />
+          </span>
+          <h2 id="home-rent" className="mt-5 text-3xl leading-tight font-bold text-balance text-brand-navy lg:text-[2.75rem]">Work with us</h2>
+          <p className="mt-3 text-base leading-relaxed text-slate-700 sm:text-lg">
+            Rent a professionally managed clinic space for your practice at DLF Alameda Central in Gurugram.
+          </p>
+          <ul className="mt-5 space-y-2 text-sm font-medium text-slate-700">
+            {["Ready-to-use clinic spaces", "Appointment coordination", "Administrative support"].map((item) => (
+              <li key={item} className="flex items-center gap-2.5">
+                <Icon name="check" className="h-4 w-4 shrink-0 text-brand-teal-dark" /> {item}
+              </li>
+            ))}
+          </ul>
+          <ButtonLink href="/clinics" size="lg" className="mt-6">
+            Explore clinic spaces <Icon name="arrowRight" className="h-4 w-4" />
+          </ButtonLink>
+        </div>
+        <div className="relative aspect-[16/10] overflow-hidden rounded-2xl shadow-soft md:col-start-1 md:row-start-1">
+          <Image src="/clinics/clinic-room-teal.webp" alt="A furnished consultation room with an examination bed and desk" fill sizes="(max-width: 767px) 100vw, (max-width: 1279px) 55vw, 660px" className="object-cover" />
         </div>
       </section>
 
@@ -193,11 +170,6 @@ export default function HomePage() {
         }}</PublicSpecialties>
       </Suspense>
 
-      {/* Doctors */}
-      <section aria-labelledby="home-doctors" className={`${container} py-14 md:py-16`}>
-        <SectionHeader id="home-doctors" title="Doctors at UHC" text="Each doctor's medical registration is checked before their profile goes live." link={{ href: "/doctors", label: "See all doctors" }} />
-        <Suspense fallback={<p role="status">Loading doctors…</p>}><FeaturedDoctors /></Suspense>
-      </section>
 
       {/* Booking steps + specialities */}
       <section aria-labelledby="home-specialities" className="bg-brand-navy py-14 text-white md:py-16">
@@ -222,7 +194,7 @@ export default function HomePage() {
           </div>
           <div>
             <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-              <h2 id="home-specialities" className="text-xl font-bold">Specialities at UHC Tower</h2>
+              <h2 id="home-specialities" className="text-xl font-bold">In-clinic specialities</h2>
               <Link href="/doctors?mode=in_clinic" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand-teal hover:underline">
                 All in-clinic doctors <Icon name="arrowRight" className="h-4 w-4" />
               </Link>
@@ -245,31 +217,40 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Rent a clinic */}
-      <section aria-labelledby="home-rent" className={`${container} py-14 md:py-16`}>
-        <div className="grid overflow-hidden rounded-2xl border border-slate-200 bg-white md:grid-cols-2">
-          <div className="relative aspect-[16/10] md:aspect-auto md:min-h-80">
-            <Image src="/clinics/clinic-room-teal.webp" alt="A furnished consultation room with an examination bed and desk" fill sizes="(max-width: 767px) 100vw, 610px" className="object-cover" />
-          </div>
-          <div className="flex flex-col justify-center p-7 md:p-10">
-            <h2 id="home-rent" className={heading}>Practising on your own? Rent a ready clinic.</h2>
-            <p className="mt-3 text-slate-700">
-              Furnished consultation rooms at UHC Tower with a shared reception and waiting lounges.
-              {startingRent !== null && <> Monthly rent from <strong className="text-brand-navy">{fee(startingRent)}</strong>.</>}
-            </p>
-            <ul className="mt-5 grid gap-2 text-sm text-slate-700 sm:grid-cols-2">
-              {["Shared reception", "Waiting lounges", "Wi-Fi and power backup", "Listed in the UHC directory"].map((item) => (
-                <li key={item} className="flex items-center gap-2">
-                  <Icon name="check" className="h-4 w-4 shrink-0 text-brand-teal-dark" /> {item}
-                </li>
-              ))}
-            </ul>
-            <Link href="/clinics" className="mt-7 inline-flex min-h-12 w-fit items-center gap-2 rounded-lg bg-brand-blue px-6 font-semibold text-white hover:bg-brand-blue-dark">
-              See available clinics <Icon name="arrowRight" className="h-4 w-4" />
-            </Link>
+
+      <section id="home-blog" aria-labelledby="home-blog-title" className="scroll-mt-24 border-y border-slate-200 bg-surface py-12 md:py-16">
+        <div className={container}>
+          <SectionHeader id="home-blog-title" title="UHC blog" text="Practical guides for your next appointment or clinic tour." />
+          <div className="grid gap-5 md:grid-cols-3">
+            {blogPosts.map(({ slug, title, category, summary, image }) => (
+              <article key={slug} className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-soft transition-colors hover:border-brand-blue">
+                <Link href={`/blog/${slug}`} className="flex flex-1 flex-col focus-visible:outline-offset-[-4px]">
+                  <div className="relative aspect-[16/10] overflow-hidden bg-surface">
+                    <Image src={image} alt="" fill sizes="(max-width: 767px) 100vw, (max-width: 1279px) 33vw, 400px" className="object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.04]" />
+                  </div>
+                  <div className="flex flex-1 flex-col p-5 lg:p-6">
+                    <p className="text-sm font-semibold text-brand-teal-dark">{category}</p>
+                    <h3 className="mt-2 text-xl leading-snug font-bold text-brand-navy">{title}</h3>
+                    <p className="mt-2 pb-4 text-sm text-slate-600">{summary}</p>
+                    <span className="mt-auto inline-flex items-center gap-2 text-sm font-semibold text-brand-blue group-hover:underline">
+                      Read guide <Icon name="arrowRight" className="h-4 w-4" />
+                    </span>
+                  </div>
+                </Link>
+              </article>
+            ))}
           </div>
         </div>
       </section>
+
+      <Suspense fallback={null}>
+        <Testimonials />
+      </Suspense>
+
+      <FaqSection
+        items={homeFaqs}
+        action={<ButtonLink href="/faqs" variant="secondary">View all FAQs <Icon name="arrowRight" className="h-4 w-4" /></ButtonLink>}
+      />
 
       {/* Help */}
       <section aria-labelledby="home-reception" className="bg-brand-teal-dark">
@@ -283,7 +264,7 @@ export default function HomePage() {
               <ReceptionPhone />
             </Suspense>
             <Link href="/contact" className="inline-flex min-h-12 items-center justify-center rounded-lg bg-white px-5 font-semibold text-brand-teal-dark hover:bg-teal-50">
-              Send a message
+              Contact UHC
             </Link>
           </div>
         </div>

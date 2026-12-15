@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PublicClinicDetail } from "@/features/rentals/PublicClinicDetail";
 
-export const metadata: Metadata = { title: "Clinic details", description: "Photos, facilities, availability and rental enquiry for a UHC Tower clinic room." };
+export const metadata: Metadata = { title: "Clinic details", description: "Photos, facilities, availability and rental enquiries for a UHC clinic room." };
 
 async function Detail({ params }: { params: PageProps<"/clinics/[slug]">["params"] }) {
   const { slug } = await params;

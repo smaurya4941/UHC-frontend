@@ -1,30 +1,37 @@
 import type { ReactNode } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { Container, Eyebrow } from "./Section";
+import { Container } from "./Section";
 
-/** Two-column FAQ: heading on the left, accordion on the right. */
-export function FaqSection({ title = "Questions, answered", items, aside }: { title?: string; items: { q: string; a: string }[]; aside?: ReactNode }) {
+export function FaqAccordion({ items }: { items: { q: string; a: string }[] }) {
   return (
-    <section className="pb-20 md:pb-24">
-      <Container className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-        <div>
-          <Eyebrow>FAQs</Eyebrow>
-          <h2 className="mt-4 text-3xl font-extrabold text-ink md:text-4xl">{title}</h2>
-          {aside}
+    <div className="grid gap-3">
+      {items.map(({ q, a }) => (
+        <details key={q} className="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm open:border-brand-blue/35 open:bg-surface">
+          <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-semibold text-brand-navy hover:bg-surface focus-visible:outline-offset-[-4px] sm:px-6 [&::-webkit-details-marker]:hidden">
+            {q}
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface text-brand-blue ring-1 ring-slate-200 group-open:bg-brand-blue group-open:text-white group-open:ring-brand-blue">
+              <Icon name="plus" className="h-4 w-4 motion-safe:transition-transform group-open:rotate-45" />
+            </span>
+          </summary>
+          <p className="mx-5 max-w-3xl border-t border-brand-blue/15 pt-4 pb-5 text-slate-700 sm:mx-6">{a}</p>
+        </details>
+      ))}
+    </div>
+  );
+}
+
+/** Homepage FAQ preview with a heading above the full-width accordion. */
+export function FaqSection({ items, action }: { items: { q: string; a: string }[]; action?: ReactNode }) {
+  return (
+    <section id="home-faqs" aria-labelledby="home-faqs-title" className="w-full scroll-mt-24 bg-white py-12 md:py-16">
+      <Container>
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 sm:mb-9">
+          <h2 id="home-faqs-title" className="text-[clamp(1.375rem,6vw,2.5rem)] leading-tight font-bold whitespace-nowrap text-brand-navy">
+            Frequently asked questions
+          </h2>
+          {action}
         </div>
-        <div className="space-y-3">
-          {items.map((f) => (
-            <details key={f.q} className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-soft open:ring-2 open:ring-brand-blue/20">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-ink">
-                {f.q}
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 transition group-open:rotate-45 group-open:bg-brand-blue group-open:text-white">
-                  <Icon name="plus" className="h-4 w-4" />
-                </span>
-              </summary>
-              <p className="mt-3 text-slate-600">{f.a}</p>
-            </details>
-          ))}
-        </div>
+        <FaqAccordion items={items} />
       </Container>
     </section>
   );

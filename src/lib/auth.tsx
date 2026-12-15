@@ -7,11 +7,9 @@ import type { User } from "./types";
 type AuthStatus = "loading" | "authenticated" | "guest";
 
 type RegisterInput = {
-  name: string;
   email: string;
-  phone: string;
+  phone?: string;
   password: string;
-  password_confirmation: string;
   accept_terms: boolean;
   adult_declaration: boolean;
 };

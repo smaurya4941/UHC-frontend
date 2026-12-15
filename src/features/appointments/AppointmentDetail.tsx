@@ -14,7 +14,7 @@ import { CopyReference, DoctorPhoto, ErrorBlock, LoadingBlock, MissingLinkPill, 
 
 const WHERE_PHOTO = {
   online: { src: "/consult/hero-laptop-call.webp", alt: "A person on a video consultation at a laptop" },
-  in_clinic: { src: "/clinics/building.webp", alt: "The UHC building in Sector 18, Noida" },
+  in_clinic: { src: "/clinics/building.webp", alt: "" },
 } as const;
 
 type Props = {

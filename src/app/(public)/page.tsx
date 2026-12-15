@@ -15,7 +15,7 @@ import { getSiteInfo } from "@/lib/site";
 /*
  * Stock photos (Pexels licence, free for commercial use). Replace with the client's own photos when available.
  * public/home/concerns: general-medicine 5207339, dermatology 7581573, paediatrics 39192341,
- *   cardiology 7659573, orthopaedics 7298429, ent 5206946.
+ *   cardiology 7659573, orthopaedics 7298429, ent 5206946, gynaecology 7089387, psychiatry 5699473, ophthalmology 6749697.
  * public/clinics: clinic-room-teal 7789603.
  */
 
@@ -31,6 +31,9 @@ const concernPhotos: Record<string, string> = {
   cardiology: "/home/concerns/cardiology.webp",
   orthopaedics: "/home/concerns/orthopaedics.webp",
   ent: "/home/concerns/ent.webp",
+  ophthalmology: "/home/concerns/ophthalmology.webp",
+  gynaecology: "/home/concerns/gynaecology.webp",
+  psychiatry: "/home/concerns/psychiatry.webp",
 };
 
 
@@ -149,17 +152,14 @@ export default function HomePage() {
                   text="Pick a concern and we'll show the doctors who treat it."
                   link={{ href: "/consult", label: "All consultations" }}
                 />
-                <ul className="grid grid-cols-2 gap-4 md:grid-cols-3">
+                <ul className="-mx-5 flex snap-x gap-5 overflow-x-auto px-5 pb-2 md:mx-0 md:grid md:grid-cols-6 md:gap-4 md:overflow-visible md:px-0 lg:grid-cols-7">
                   {concerns.map((concern) => (
-                    <li key={concern.title}>
-                      <Link href={`/doctors?specialization=${concern.spec}`} className="group block overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-200 hover:ring-brand-blue">
-                        <div className="relative aspect-[4/3] overflow-hidden">
-                          <Image src={concernPhotos[concern.spec]} alt="" fill sizes="(max-width: 767px) 50vw, 400px" className="object-cover transition duration-500 group-hover:scale-105" />
+                    <li key={concern.title} className="w-28 shrink-0 snap-start md:w-auto">
+                      <Link href={`/doctors?specialization=${concern.spec}`} className="group flex flex-col items-center gap-3 text-center">
+                        <div className="relative aspect-square w-full max-w-32 overflow-hidden rounded-full shadow-sm ring-2 ring-white transition group-hover:ring-4 group-hover:ring-brand-blue/40">
+                          <Image src={concernPhotos[concern.spec]} alt="" fill sizes="128px" className="object-cover transition duration-500 group-hover:scale-110" />
                         </div>
-                        <div className="flex items-center justify-between gap-2 px-4 py-3">
-                          <span className="text-sm leading-snug font-semibold text-brand-navy sm:text-base">{concern.title}</span>
-                          <Icon name="chevronRight" className="h-4 w-4 shrink-0 text-slate-400 group-hover:text-brand-blue" />
-                        </div>
+                        <span className="text-sm leading-snug font-semibold text-brand-navy group-hover:text-brand-blue">{concern.title}</span>
                       </Link>
                     </li>
                   ))}

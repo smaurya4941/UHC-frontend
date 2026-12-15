@@ -4,7 +4,6 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { FeaturedDoctors, PublicSpecialties, specialtyIcon } from "@/features/doctors/PublicCatalog";
 import { Icon, type IconName } from "@/components/ui/Icon";
-import { Testimonials } from "@/features/home/Testimonials";
 
 export const metadata: Metadata = {
   title: "Consult a doctor",
@@ -156,6 +155,17 @@ export default function ConsultPage() {
         </ul>
       </section>
 
+      {/* Doctors */}
+      <section id="consult-doctors" aria-labelledby="doctors-title" className="scroll-mt-20 border-t border-slate-200 bg-surface py-14 md:py-16">
+        <div className={container}>
+          <div className="mb-7 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+            <h2 id="doctors-title" className={heading}>Doctors you can consult</h2>
+            <Link href="/doctors" className={textLink}>See all doctors <Icon name="arrowRight" className="h-4 w-4" /></Link>
+          </div>
+          <Suspense fallback={<p role="status">Loading doctors…</p>}><FeaturedDoctors /></Suspense>
+        </div>
+      </section>
+
       {/* How to book */}
       <section aria-labelledby="how-title" className={`${container} pt-12 pb-10 md:pt-14 md:pb-12`}>
         <div className="rounded-3xl border border-slate-200 bg-gradient-to-br from-sky-50 via-white to-teal-50 p-6 sm:p-8 lg:p-10">
@@ -237,17 +247,6 @@ export default function ConsultPage() {
         </Suspense>
       </section>
 
-      {/* Doctors */}
-      <section id="consult-doctors" aria-labelledby="doctors-title" className="scroll-mt-20 border-t border-slate-200 bg-surface py-14 md:py-16">
-        <div className={container}>
-          <div className="mb-7 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-            <h2 id="doctors-title" className={heading}>Doctors you can consult</h2>
-            <Link href="/doctors" className={textLink}>See all doctors <Icon name="arrowRight" className="h-4 w-4" /></Link>
-          </div>
-          <Suspense fallback={<p role="status">Loading doctors…</p>}><FeaturedDoctors /></Suspense>
-        </div>
-      </section>
-
       {/* Online or in clinic */}
       <section aria-labelledby="modes-title" className="py-12 md:py-14">
         <div className={container}>
@@ -281,52 +280,48 @@ export default function ConsultPage() {
 
       {/* Before a video call */}
       <section aria-labelledby="checklist-title" className={`${container} py-14 md:py-16`}>
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-14">
-          <div>
-            <h2 id="checklist-title" className={heading}>Before your video call</h2>
-            <p className="mt-3 text-slate-600">A few small things make the consultation smoother for you and the doctor.</p>
-          </div>
-          <ul className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
-            {checklist.map((item) => (
-              <li key={item.title} className="flex gap-4">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-surface text-brand-blue">
-                  <Icon name={item.icon} className="h-5 w-5" />
-                </span>
-                <span>
-                  <span className="block font-semibold text-brand-navy">{item.title}</span>
-                  <span className="mt-0.5 block text-sm text-slate-600">{item.text}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
+        <div className="mb-8">
+          <h2 id="checklist-title" className={`${heading} whitespace-nowrap`}>Before your video call</h2>
+          <p className="mt-2 text-slate-600">A few small things make the consultation smoother for you and the doctor.</p>
         </div>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {checklist.map((item) => (
+            <li key={item.title} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <span className="grid h-12 w-12 place-items-center rounded-xl bg-surface text-brand-blue">
+                <Icon name={item.icon} className="h-6 w-6" />
+              </span>
+              <span className="mt-4 block font-semibold text-brand-navy">{item.title}</span>
+              <span className="mt-1 block text-sm leading-relaxed text-slate-600">{item.text}</span>
+            </li>
+          ))}
+        </ul>
       </section>
-
-      {/* Testimonials */}
-      <Suspense fallback={null}>
-        <Testimonials />
-      </Suspense>
 
       {/* FAQ */}
-      <section aria-labelledby="faq-title" className={`${container} grid gap-6 py-14 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-12 md:py-16`}>
-        <div>
-          <h2 id="faq-title" className={heading}>Questions people ask</h2>
-          <p className="mt-3 text-slate-600">Something else? Reception can help.</p>
-          <Link href="/contact" className={`${textLink} mt-1`}>
-            Contact UHC <Icon name="arrowRight" className="h-4 w-4" />
-          </Link>
-        </div>
-        <div className="border-t border-slate-200">
-          {faqs.map(({ q, a }) => (
-            <details key={q} className="group border-b border-slate-200">
-              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 py-3 font-semibold text-brand-navy hover:text-brand-blue [&::-webkit-details-marker]:hidden">
-                {q} <Icon name="chevronDown" className="h-5 w-5 shrink-0 transition group-open:rotate-180" />
-              </summary>
-              <p className="pb-5 leading-relaxed text-slate-600">{a}</p>
-            </details>
-          ))}
+      <section aria-labelledby="faq-title" className="border-t border-slate-200 bg-surface py-14 md:py-16">
+        <div className={container}>
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+            <div>
+              <h2 id="faq-title" className={`${heading} whitespace-nowrap`}>Questions people ask</h2>
+              <p className="mt-2 text-slate-600">Something else? Reception can help.</p>
+            </div>
+            <Link href="/contact" className={textLink}>
+              Contact UHC <Icon name="arrowRight" className="h-4 w-4" />
+            </Link>
+          </div>
+          <div className="grid items-start gap-4 md:grid-cols-2">
+            {faqs.map(({ q, a }) => (
+              <details key={q} className="group rounded-xl border border-slate-200 bg-white px-5 shadow-sm open:ring-1 open:ring-brand-blue/30">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 py-3 font-semibold text-brand-navy hover:text-brand-blue [&::-webkit-details-marker]:hidden">
+                  {q} <Icon name="chevronDown" className="h-5 w-5 shrink-0 transition group-open:rotate-180" />
+                </summary>
+                <p className="pb-5 leading-relaxed text-slate-600">{a}</p>
+              </details>
+            ))}
+          </div>
         </div>
       </section>
+
       {/* For doctors: Rent a Clinic */}
       <section aria-labelledby="doctor-cta-title" className={`${container} pb-14 md:pb-16`}>
         <div className="relative isolate overflow-hidden rounded-3xl bg-brand-navy">

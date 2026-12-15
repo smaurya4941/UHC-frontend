@@ -189,15 +189,22 @@ export function PublicDirectory({ address, children }: { address: string; childr
 
       {children}
 
-      <section id="enquiry" tabIndex={-1} aria-labelledby="enquiry-title" className="scroll-mt-24 border-b border-slate-200 bg-white py-14 md:py-16">
-        <div className={`${container} grid gap-6 md:grid-cols-[1fr_1.5fr] md:gap-10`}>
-          <div>
-            <h2 id="enquiry-title" className="text-2xl leading-tight font-bold text-brand-navy">Plan a clinic visit</h2>
-            <p className="mt-2 max-w-md text-sm text-slate-700">Send your contact details and the leasing team will help you find a room or arrange a visit.</p>
-            <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm text-slate-700">
-              <li>Send your enquiry.</li><li>Tour the room and shared facilities.</li><li>Review the monthly agreement with the leasing team.</li>
+      <section id="enquiry" tabIndex={-1} aria-labelledby="enquiry-title" className="relative isolate scroll-mt-24 overflow-hidden bg-brand-navy py-10 md:py-12">
+        <Image src="/home/banner-practice.webp" alt="" fill sizes="100vw" className="-z-20 object-cover" />
+        <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-navy via-brand-navy/95 to-brand-navy/80" />
+        <div className={`${container} grid items-center gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.4fr)] lg:gap-12`}>
+          <div className="text-white">
+            <h2 id="enquiry-title" className="text-2xl leading-tight font-bold md:text-[1.75rem]">Plan a clinic visit</h2>
+            <p className="mt-2 max-w-md text-sm text-blue-100">Send your contact details and the leasing team will help you find a room or arrange a visit.</p>
+            <ol className="mt-5 space-y-3 text-sm">
+              {["Send your enquiry.", "Tour the room and shared facilities.", "Review the monthly agreement with the leasing team."].map((step, i) => (
+                <li key={step} className="flex items-center gap-3">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-brand-teal text-xs font-bold text-brand-teal">{i + 1}</span>
+                  <span className="text-blue-50">{step}</span>
+                </li>
+              ))}
             </ol>
-            <Link href="/contact" className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand-blue hover:underline">Contact UHC <Icon name="arrowRight" className="h-4 w-4" /></Link>
+            <Link href="/contact" className="mt-4 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand-teal hover:underline">Contact UHC <Icon name="arrowRight" className="h-4 w-4" /></Link>
           </div>
           <PublicEnquiryForm clinicId={clinicId} onClinicChange={setClinicId} />
         </div>

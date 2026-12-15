@@ -20,17 +20,22 @@ export default async function ClinicsPage() {
         <ClinicFeatures />
       </PublicDirectory>
 
-      <section aria-labelledby="clinic-faq-title" className={`${container} grid gap-6 py-14 md:grid-cols-[1fr_2fr] md:gap-12 md:py-16`}>
-        <h2 id="clinic-faq-title" className="text-[1.75rem] leading-tight font-bold text-brand-navy md:text-[2.125rem]">Questions about renting</h2>
-        <div className="border-t border-slate-200">
-          {RENT_FAQS.map(({ q, a }) => (
-            <details key={q} className="group border-b border-slate-200">
-              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 py-3 font-semibold text-brand-navy hover:text-brand-blue [&::-webkit-details-marker]:hidden">
-                {q} <Icon name="chevronDown" className="h-4 w-4 shrink-0 group-open:rotate-180" />
-              </summary>
-              <p className="pb-5 leading-relaxed text-slate-600">{a}</p>
-            </details>
-          ))}
+      <section aria-labelledby="clinic-faq-title" className="bg-surface py-14 md:py-16">
+        <div className={container}>
+          <div className="mb-8">
+            <h2 id="clinic-faq-title" className="text-[1.75rem] leading-tight font-bold whitespace-nowrap text-brand-navy md:text-[2.125rem]">Questions about renting</h2>
+            <p className="mt-2 text-slate-600">Quick answers before you plan a visit.</p>
+          </div>
+          <div className="grid items-start gap-4 md:grid-cols-2">
+            {RENT_FAQS.map(({ q, a }) => (
+              <details key={q} className="group rounded-xl border border-slate-200 bg-white px-5 shadow-sm open:ring-1 open:ring-brand-blue/30">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 py-3 font-semibold text-brand-navy hover:text-brand-blue [&::-webkit-details-marker]:hidden">
+                  {q} <Icon name="chevronDown" className="h-5 w-5 shrink-0 transition group-open:rotate-180" />
+                </summary>
+                <p className="pb-5 leading-relaxed text-slate-600">{a}</p>
+              </details>
+            ))}
+          </div>
         </div>
       </section>
     </>

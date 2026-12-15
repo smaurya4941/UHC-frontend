@@ -85,27 +85,29 @@ export function PublicEnquiryForm({ clinicId, onClinicChange, lockClinic = false
         <datalist id={specialtyListId}>
           {specialties.data?.data.map(({ slug, name }) => <option key={slug} value={name} />)}
         </datalist>
-        <Labelled label="Preferred clinic" error={first("clinic_id")} className="sm:col-span-2">
+        <Labelled label="Preferred clinic" error={first("clinic_id")}>
           <select value={clinicId} disabled={lockClinic} onChange={(e) => onClinicChange?.(e.target.value)} className={inputClass}>
             <option value="">No preference</option>
             {clinics.data?.data.map((c) => <option key={c.id} value={c.id}>{c.title} · {c.floor}{c.availability.status !== "available" ? " (check availability)" : ""}</option>)}
           </select>
         </Labelled>
-        <Labelled label="What are you looking for? (optional)" error={first("requirements")} className="sm:col-span-2">
-          <textarea name="requirements" rows={2} maxLength={2000} className={textareaClass} placeholder="Room size, facilities or other needs" />
+        <Labelled label="What are you looking for? (optional)" error={first("requirements")}>
+          <textarea name="requirements" rows={1} maxLength={2000} className={textareaClass} placeholder="Room size, facilities or other needs" />
         </Labelled>
       </div>
       {/* Honeypot: invisible and unreachable for people and screen readers. Bots fill it. */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label>Website<input name="website" type="text" tabIndex={-1} autoComplete="off" /></label>
       </div>
-      <p id={consentNoticeId} className="text-sm text-slate-600">By sending this enquiry, you agree that UHC may contact you about it.</p>
       {error != null && (
         <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm font-medium text-red-800">
           {rateLimited ? "You have sent several enquiries recently. Please wait a while, or call us." : errorText(error, typeof error === "string" ? error : undefined)}
         </p>
       )}
-      <Button type="submit" loading={busy} aria-describedby={consentNoticeId}>{busy ? "Sending…" : "Send enquiry"}</Button>
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <p id={consentNoticeId} className="max-w-md text-sm text-slate-600">By sending this enquiry, you agree that UHC may contact you about it.</p>
+        <Button type="submit" loading={busy} aria-describedby={consentNoticeId}>{busy ? "Sending…" : "Send enquiry"}</Button>
+      </div>
     </form>
   );
 }

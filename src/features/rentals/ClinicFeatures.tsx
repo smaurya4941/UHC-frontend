@@ -1,38 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { Icon, type IconName } from "@/components/ui/Icon";
+import { Icon } from "@/components/ui/Icon";
+import { advancedExtras, beginnerFeatures } from "./clinicFeatureData";
 
 const clinicTypes = [
   { id: "beginner", label: "Beginner" },
-  { id: "premium", label: "Premium" },
+  { id: "advanced", label: "Advanced" },
 ] as const;
-
-type ClinicFeature = { label: string; icon: IconName };
-
-const beginnerFeatures: ClinicFeature[] = [
-  { label: "Online consultations", icon: "video" },
-  { label: "Front desk reception", icon: "building" },
-  { label: "Clinic assistant support", icon: "user" },
-  { label: "Wi-Fi access", icon: "wifi" },
-  { label: "Housekeeping services", icon: "sparkles" },
-  { label: "Patient waiting lounge", icon: "sofa" },
-  { label: "CCTV surveillance", icon: "shield" },
-  { label: "Backup power", icon: "zap" },
-  { label: "On-demand pharmacy services", icon: "pill" },
-  { label: "Parking access", icon: "car" },
-  { label: "Appointment management", icon: "calendar" },
-  { label: "Clinic stationery", icon: "edit" },
-];
-
-const premiumExtras: ClinicFeature[] = [
-  { label: "Dedicated clinic phone number", icon: "phone" },
-];
 
 export function ClinicFeatures() {
   const [selected, setSelected] = useState(0);
   const clinicType = clinicTypes[selected];
-  const isPremium = clinicType.id === "premium";
+  const isAdvanced = clinicType.id === "advanced";
 
   return (
     <section id="facilities" aria-labelledby="facilities-title" className="scroll-mt-24 border-t border-slate-200 bg-surface py-12 md:py-16">
@@ -65,11 +45,11 @@ export function ClinicFeatures() {
         </div>
         <div id="clinic-feature-list" className="rounded-2xl border border-slate-200 bg-white p-5 md:p-7">
           <h3 className="text-xl font-bold text-brand-navy">{clinicType.label} clinic features</h3>
-          {isPremium && (
+          {isAdvanced && (
             <div className="mt-5 rounded-xl border border-brand-teal-dark/25 bg-teal-50 p-4">
-              <h4 className="font-bold text-brand-teal-dark">Exclusive to Premium</h4>
+              <h4 className="font-bold text-brand-teal-dark">Exclusive to Advanced</h4>
               <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {premiumExtras.map(({ icon, label }) => (
+                {advancedExtras.map(({ icon, label }) => (
                   <li key={label} className="flex items-center gap-3 text-sm font-semibold text-brand-navy">
                     <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-brand-teal-dark text-white">
                       <Icon name={icon} className="h-5 w-5" />
@@ -80,7 +60,7 @@ export function ClinicFeatures() {
               </ul>
             </div>
           )}
-          {isPremium && <h4 className="mt-5 font-bold text-brand-navy">All Beginner features included</h4>}
+          {isAdvanced && <h4 className="mt-5 font-bold text-brand-navy">All Beginner features included</h4>}
           <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {beginnerFeatures.map(({ icon, label }) => (
               <li key={label} className="flex items-center gap-3 rounded-lg bg-surface p-3 text-sm font-semibold text-brand-navy">

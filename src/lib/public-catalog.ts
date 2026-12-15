@@ -7,6 +7,7 @@ export const CONCERNS: { title: string; spec: string }[] = [
   { title: "BP or heart check-up", spec: "cardiology" },
   { title: "Back or joint pain", spec: "orthopaedics" },
   { title: "Ear, nose or throat", spec: "ent" },
+  { title: "Eye or vision problems", spec: "ophthalmology" },
 ];
 
 export const RENT_FAQS = [

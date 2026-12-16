@@ -29,7 +29,7 @@ export const faqGroups = [
     title: "Renting a clinic",
     items: [
       { q: "Can I see a clinic room before renting?", a: "Yes. Open Work with us and request a visit. The team will contact you to arrange a tour and discuss your practice needs." },
-      { q: "How do I compare Beginner and Advanced clinic features?", a: "Use the clinic type switch in the Compare clinic types section of Work with us to see the listed features for each option." },
+      { q: "How do I compare Beginner and Advanced clinic features?", a: "Use the clinic type switch on Work with us. Both include the listed practice support, and Advanced adds a dedicated clinic phone number." },
     ],
   },
 ];

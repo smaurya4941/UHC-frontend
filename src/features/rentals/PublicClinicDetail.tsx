@@ -2,13 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { ApiError } from "@/lib/api";
 import { ErrorBlock } from "@/features/appointments/ui";
 import { ymd } from "@/features/appointments/format";
 import { dateOnly, errorText, exclusiveEnd, useQuery } from "./api";
-import { PriceLine } from "./PublicDirectory";
+import { PriceLine } from "./PublicClinicSummary";
 import { PublicEnquiryForm } from "./PublicEnquiryForm";
 import type { PublicClinic } from "./types";
 import { availabilityText, inputClass, Labelled, StatusPill } from "./ui";
@@ -23,6 +23,14 @@ export function PublicClinicDetail({ slug }: { slug: string }) {
   const path = `/clinics/${encodeURIComponent(slug)}${checked ? `?from=${checked.from}&to=${checked.to}` : ""}`;
   const q = useQuery<{ data: PublicClinic }>(path);
   const clinic = q.data?.data;
+  const clinicId = clinic?.id;
+
+  useEffect(() => {
+    // The enquiry form mounts after the clinic request, so the anchor may not exist on entry.
+    if (clinicId && !checked && window.location.hash === "#enquiry") {
+      document.getElementById("enquiry")?.scrollIntoView();
+    }
+  }, [checked, clinicId]);
 
   if (q.error instanceof ApiError && q.error.status === 404) {
     return (
@@ -100,7 +108,7 @@ export function PublicClinicDetail({ slug }: { slug: string }) {
             <h2 id="enquiry-title" className="text-2xl leading-tight font-bold text-brand-navy">Send a rental enquiry</h2>
             <p className="mt-2 max-w-md text-sm text-slate-700">Our leasing team will contact you to arrange a visit and talk through the terms. An enquiry does not reserve {clinic.title}; the room is committed only after a written agreement is signed with us.</p>
           </div>
-          <PublicEnquiryForm clinicId={clinic.id} lockClinic />
+          <PublicEnquiryForm clinic={clinic} />
         </div>
       </section>
     </>

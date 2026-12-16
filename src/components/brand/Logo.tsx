@@ -1,7 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 
-export function Logo({ href = "/", inverted = false }: { href?: string; inverted?: boolean }) {
+export function Logo({ href = "/", inverted = false, size = "default" }: {
+  href?: string;
+  inverted?: boolean;
+  size?: "default" | "footer";
+}) {
+  const isFooter = size === "footer";
   return (
     <Link
       href={href}
@@ -11,10 +16,10 @@ export function Logo({ href = "/", inverted = false }: { href?: string; inverted
       <Image
         src="/brand/uhc-logo.png"
         alt="Unified Health Clinics — Complete Care, Connected."
-        width={180}
-        height={64}
-        priority
-        className={`h-11 w-auto object-contain ${inverted ? "brightness-0 invert" : ""}`}
+        width={isFooter ? 220 : 180}
+        height={isFooter ? 80 : 64}
+        priority={!isFooter}
+        className={`w-auto max-w-full object-contain ${isFooter ? "h-14 xl:h-16" : "h-11"} ${inverted ? "brightness-0 invert" : ""}`}
       />
     </Link>
   );

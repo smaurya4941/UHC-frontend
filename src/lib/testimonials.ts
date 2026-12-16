@@ -1,28 +1,17 @@
-import { cacheLife } from "next/cache";
+import { api, API_BASE, type Resource } from "@/lib/api";
+
+export type TestimonialRole = "patient" | "doctor";
 
 export type Testimonial = {
   id: string;
   author_name: string;
-  author_role: "patient" | "doctor";
+  author_role: TestimonialRole;
   author_title: string | null;
   quote: string;
 };
 
-/**
- * Published testimonials from the backend (managed by admins). Server-only, cached for a few
- * minutes. If the backend is unreachable the list is empty and the section is simply hidden;
- * we never invent quotes.
- */
-export async function getTestimonials(): Promise<Testimonial[]> {
-  "use cache";
-  cacheLife("minutes");
-
-  const backend = (process.env.BACKEND_URL ?? "http://localhost:8000").replace(/\/$/, "");
-  try {
-    const res = await fetch(`${backend}/api/v1/testimonials`, { headers: { Accept: "application/json" } });
-    if (!res.ok) return [];
-    return ((await res.json()) as { data: Testimonial[] }).data ?? [];
-  } catch {
-    return [];
-  }
+/** Fetch published quotes on each request so recent admin changes appear on the public site. */
+export async function getTestimonials(role: TestimonialRole): Promise<Testimonial[]> {
+  const result = await api<Resource<Testimonial[]>>(`${API_BASE}/testimonials?role=${role}`, { cache: "no-store" }).catch(() => null);
+  return result?.data.filter(({ author_role }) => author_role === role) ?? [];
 }

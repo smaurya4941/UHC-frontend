@@ -25,7 +25,7 @@ export function HomeHero() {
   const banner = banners[selected];
 
   return (
-    <section aria-labelledby="home-title" className="relative isolate overflow-hidden border-b border-slate-200 bg-surface">
+    <section aria-labelledby="home-title" className="relative isolate overflow-hidden bg-surface">
       <div className="relative aspect-[16/9] sm:aspect-[2/1] lg:absolute lg:inset-0 lg:-z-10 lg:aspect-auto">
         <Image
           key={banner.image}

@@ -5,6 +5,7 @@ import { addDays } from "@/features/appointments/format";
 import type { Conflict } from "./types";
 
 export { errorText, newKey, useQuery, useSiteInfo, post } from "@/features/appointments/api";
+export { rupees } from "./format";
 
 type Envelope<T, M = Record<string, unknown>> = { data: T; meta?: M };
 
@@ -21,10 +22,6 @@ export async function send<T = unknown, M = Record<string, unknown>>(method: "PO
 export function upload<T>(path: string, form: FormData): Promise<Envelope<T>> {
   return api<Envelope<T>>(`${API_BASE}${path}`, { method: "POST", body: form });
 }
-
-/** Indian rupees from integer paise. Zero is "₹0" (a deposit can be nil), not "Free". */
-export const rupees = (minor: number | null | undefined) =>
-  minor === null || minor === undefined ? "–" : new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(minor / 100);
 
 /** "25000" or "25,000.50" typed by a person → paise, or null when it is not a valid amount. */
 export function toPaise(input: string): number | null {

@@ -1,22 +1,24 @@
 import type { IconName } from "@/components/ui/Icon";
 
-export type ClinicFeature = { label: string; icon: IconName };
+type ClinicFeature = { label: string; icon: IconName; advancedOnly?: true };
 
-export const beginnerFeatures: ClinicFeature[] = [
-  { label: "Online consultations", icon: "video" },
+export const clinicFeatures: ClinicFeature[] = [
+  { label: "Dedicated clinic phone number", icon: "phone", advancedOnly: true },
+  { label: "Furnished private consultation room", icon: "stethoscope" },
+  { label: "Trained coordinator", icon: "users" },
   { label: "Front desk reception", icon: "building" },
-  { label: "Clinic assistant support", icon: "user" },
-  { label: "Wi-Fi access", icon: "wifi" },
-  { label: "Housekeeping services", icon: "sparkles" },
-  { label: "Patient waiting lounge", icon: "sofa" },
-  { label: "CCTV surveillance", icon: "shield" },
-  { label: "Backup power", icon: "zap" },
-  { label: "On-demand pharmacy services", icon: "pill" },
-  { label: "Parking access", icon: "car" },
   { label: "Appointment management", icon: "calendar" },
+  { label: "Clinic assistant support", icon: "user" },
+  { label: "Online consultations", icon: "video" },
+  { label: "Patient waiting lounge", icon: "sofa" },
+  { label: "On-demand pharmacy services", icon: "pill" },
+  { label: "Housekeeping services", icon: "sparkles" },
+  { label: "Parking access", icon: "car" },
   { label: "Clinic stationery", icon: "edit" },
+  { label: "Backup power", icon: "zap" },
+  { label: "Wi-Fi access", icon: "wifi" },
+  { label: "Air conditioning (select rooms)", icon: "snowflake" },
+  { label: "CCTV surveillance", icon: "shield" },
 ];
 
-export const advancedExtras: ClinicFeature[] = [
-  { label: "Dedicated clinic phone number", icon: "phone" },
-];
+export const beginnerFeatures = clinicFeatures.filter(({ advancedOnly }) => !advancedOnly);

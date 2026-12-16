@@ -41,7 +41,7 @@ export function DoctorPreviewGrid({ doctors, nextSlots }: { doctors: Doctor[]; n
         const lowest = Math.min(...doctor.services.map((service) => service.fee_minor));
         return (
           <li key={doctor.slug}>
-            <Link href={`/doctors/${encodeURIComponent(doctor.slug)}`} className="group flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white hover:border-brand-blue hover:shadow-md">
+            <Link href={`/doctors/${encodeURIComponent(doctor.slug)}`} className="group flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-soft hover:shadow-md motion-safe:transition-shadow">
               <div className="relative aspect-[4/3] overflow-hidden bg-surface">
                 {doctor.photo_url ? (
                   <Image src={doctor.photo_url} alt="" fill unoptimized sizes="(max-width: 639px) 100vw, 300px" className="object-cover object-[50%_18%] transition duration-500 group-hover:scale-[1.03]" />

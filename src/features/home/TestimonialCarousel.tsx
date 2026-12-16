@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import type { Testimonial } from "@/lib/testimonials";
 
-const ROLE_LABEL = { patient: "Patient", doctor: "Doctor" } as const;
 const ROLE_STYLE = {
   patient: "bg-sky-100 text-brand-blue-dark",
   doctor: "bg-teal-100 text-brand-teal-dark",
@@ -18,7 +17,7 @@ function initials(name: string) {
 /** Scroll-snap carousel: 1 card on phones, 2 on tablets, 3 on desktop. Arrows and swipe both work. */
 export function TestimonialCarousel({ items }: { items: Testimonial[] }) {
   const track = useRef<HTMLUListElement>(null);
-  const [edge, setEdge] = useState({ start: true, end: false });
+  const [edge, setEdge] = useState({ start: true, end: true });
 
   const update = useCallback(() => {
     const el = track.current;
@@ -60,12 +59,7 @@ export function TestimonialCarousel({ items }: { items: Testimonial[] }) {
                 </span>
                 <span className="min-w-0">
                   <span className="block truncate text-lg font-semibold text-brand-navy">{t.author_name}</span>
-                  <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-600">
-                    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${ROLE_STYLE[t.author_role]}`}>
-                      <Icon name={t.author_role === "doctor" ? "stethoscope" : "user"} className="h-3 w-3" /> {ROLE_LABEL[t.author_role]}
-                    </span>
-                    {t.author_title && <span>{t.author_title}</span>}
-                  </span>
+                  {t.author_title && <span className="mt-0.5 block text-sm text-slate-600">{t.author_title}</span>}
                 </span>
               </figcaption>
               <blockquote className="mt-5 text-base leading-relaxed text-slate-700">&ldquo;{t.quote}&rdquo;</blockquote>
@@ -73,7 +67,7 @@ export function TestimonialCarousel({ items }: { items: Testimonial[] }) {
           </li>
         ))}
       </ul>
-      <div className="mt-2 flex justify-center gap-3">
+      <div className={edge.start && edge.end ? "hidden" : "mt-2 flex justify-center gap-3"}>
         <button type="button" aria-label="Previous testimonials" disabled={edge.start} onClick={() => move(-1)} className={arrow}>
           <Icon name="chevronLeft" className="h-5 w-5" />
         </button>

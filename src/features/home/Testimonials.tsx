@@ -1,19 +1,32 @@
-import { getTestimonials } from "@/lib/testimonials";
+import { getTestimonials, type TestimonialRole } from "@/lib/testimonials";
 import { TestimonialCarousel } from "./TestimonialCarousel";
 
-/** Home-page testimonials from patients and doctors; hidden when none are published. */
-export async function Testimonials() {
-  const items = await getTestimonials();
+const sections = {
+  patient: {
+    id: "home-testimonials",
+    title: "Testimonials",
+    description: "Experiences booking and visiting Unified Health Clinics.",
+  },
+  doctor: {
+    id: "clinic-testimonials",
+    title: "What doctors say",
+    description: "Experiences with UHC’s clinics and practice support.",
+  },
+};
+
+export async function Testimonials({ role }: { role: TestimonialRole }) {
+  const items = await getTestimonials(role);
   if (items.length === 0) return null;
+  const { id, title, description } = sections[role];
 
   return (
-    <section aria-labelledby="home-testimonials-title" id="home-testimonials" className="relative isolate w-full scroll-mt-24 overflow-hidden bg-gradient-to-br from-sky-100 via-white to-rose-50 py-14 md:py-20">
+    <section aria-labelledby={`${id}-title`} id={id} className="relative isolate w-full scroll-mt-24 overflow-hidden bg-linear-to-b from-white via-sky-50 to-white py-14 md:py-20">
       <Waves className="pointer-events-none absolute inset-x-0 -bottom-6 -z-10 h-64 w-full opacity-60" />
       <Waves className="pointer-events-none absolute inset-x-0 -top-10 -z-10 h-56 w-full rotate-180 opacity-40" />
       <div className="mx-auto w-full max-w-7xl px-5 md:px-8">
         <div className="mx-auto mb-9 max-w-2xl text-center">
-          <h2 id="home-testimonials-title" className="text-3xl leading-tight font-bold text-brand-navy md:text-[2.5rem]">Testimonials</h2>
-          <p className="mt-3 text-slate-600">Hear from the patients who book with us and the doctors who consult through UHC.</p>
+          <h2 id={`${id}-title`} className="text-3xl leading-tight font-bold text-brand-navy md:text-[2.5rem]">{title}</h2>
+          <p className="mt-3 text-slate-600">{description}</p>
         </div>
         <TestimonialCarousel items={items} />
       </div>

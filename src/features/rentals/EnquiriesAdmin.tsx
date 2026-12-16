@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Field } from "@/components/ui/Field";
 import { useAuth } from "@/lib/auth";
@@ -20,9 +21,11 @@ const NEXT: Record<EnquiryStatus, EnquiryStatus[]> = {
 };
 
 export function EnquiriesList() {
-  const [status, setStatus] = useState("");
+  // The admin overview links here with ?status=new or ?follow_up=due.
+  const sp = useSearchParams();
+  const [status, setStatus] = useState(() => (ENQUIRY_STATUSES as string[]).includes(sp.get("status") ?? "") ? sp.get("status")! : "");
   const [q, setQ] = useState("");
-  const [due, setDue] = useState(false);
+  const [due, setDue] = useState(() => sp.get("follow_up") === "due");
   const [page, setPage] = useState(1);
   const p = new URLSearchParams({ page: String(page), per_page: "20" });
   if (status) p.set("status", status);

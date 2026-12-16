@@ -24,6 +24,9 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
           { href: "/admin/tenants", label: "Tenants" },
           { href: "/admin/reservations", label: "Clinic holds" },
           { href: "/admin/allocations", label: "Tenancies" },
+          { href: "/admin/testimonials", label: "Testimonials" },
+          { href: "/admin/settings", label: "Settings" },
+          { href: "/admin/audit", label: "Audit log" },
           { href: "/admin/account", label: "My account" },
         ]}
       >

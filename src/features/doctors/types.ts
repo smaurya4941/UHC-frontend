@@ -11,6 +11,8 @@ export type Doctor = {
   biography: string;
   qualifications: string;
   experience_years: number;
+  registration_number: string;
+  council: string;
   photo_url: string | null;
   specializations: string[];
   languages: string[];
@@ -29,8 +31,6 @@ export type RecordDetail = Doctor & {
   user_id: string;
   version: number;
   account_status: string;
-  registration_number: string;
-  council: string;
   verification_status: string;
   published: boolean;
   photo_pending: boolean;

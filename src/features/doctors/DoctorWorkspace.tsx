@@ -168,13 +168,13 @@ export function DoctorWorkspace({
               />
               <Field
                 name="reg"
-                label="Registration number (private)"
+                label="Registration number (shown on your public profile)"
                 defaultValue={d.registration_number ?? ""}
                 required
               />
               <Field
                 name="council"
-                label="Council (private)"
+                label="Council (shown on your public profile)"
                 defaultValue={d.council ?? ""}
                 required
               />
@@ -299,7 +299,7 @@ export function DoctorWorkspace({
           {d.documents.map((doc) => (
             <p key={doc.id}>
               {doc.kind} · scan {doc.scan_status}{" "}
-              {can("download") && (
+              {slug && can("download") && (
                 <a
                   className="underline"
                   href={"/api/v1/" + path + "/documents/" + doc.id}
@@ -325,7 +325,7 @@ export function DoctorWorkspace({
               {d.qualifications} · {d.biography}
             </p>
             <p>
-              Private registration: {d.registration_number} · {d.council}
+              Registration: {d.registration_number} · {d.council}
             </p>
           </section>
           <ActionForm

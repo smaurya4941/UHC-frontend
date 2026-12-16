@@ -71,6 +71,9 @@ async function Profile({ params, searchParams }: PageProps<"/doctors/[slug]">) {
                   <Icon name="award" className="h-4 w-4 text-brand-blue" /> {d.experience_years} years experience
                 </span>
                 <span className="inline-flex items-center gap-1.5">
+                  <Icon name="shield" className="h-4 w-4 text-brand-blue" /> Reg. no. {d.registration_number}, {d.council}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
                   <Icon name="globe" className="h-4 w-4 text-brand-blue" /> {d.languages.join(", ")}
                 </span>
                 {d.location && (
